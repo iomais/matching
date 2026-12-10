@@ -22,10 +22,10 @@ pip install openpyxl
 
 ## اللي جوه المجلد
 
-- `الحسابات/hesabat_.py`: البرنامج كله (الخادم المحلي والواجهة والمنطق).
-- `الحسابات/hesabat_data.json`: البيانات الحالية.
-- `الحسابات/backups/`: نسخ يومية من البيانات.
-- `الحسابات/hesabat_backup_2026-12-08.json` و `hesabat_before_replace.json`: نسخ قديمة محفوظة.
+- `hesabat_.py`: البرنامج كله (الخادم المحلي والواجهة والمنطق).
+- `hesabat_data.json`: البيانات الحالية.
+- `backups/`: نسخ يومية من البيانات.
+- `hesabat_backup_2026-12-08.json` و `hesabat_before_replace.json`: نسخ قديمة محفوظة.
 
 ## ملاحظة
 
