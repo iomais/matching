@@ -703,6 +703,7 @@ button,.btn{font:inherit;cursor:pointer;border:1px solid var(--line);background:
 header button,header .btn{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.35)}
 button:hover,.btn:hover{filter:brightness(.96)}
 button.danger{color:var(--neg);border-color:#e9b3b8}
+button.blocked{cursor:not-allowed;opacity:.55;filter:grayscale(.45)}
 button.x{padding:2px 8px;color:var(--neg);border-color:transparent;background:transparent}
 button.add{margin-top:8px;color:var(--acc);border-style:dashed}
 #tabs{display:flex;gap:6px;flex-wrap:wrap;padding:10px 16px 0}
@@ -1159,8 +1160,11 @@ function viewCustomer(c){
   });
   idx.sort(cmpIdx(c.rows));
 
-  const del=h('button',{class:'danger',hidden:true,title:'متاح بس لو الحساب 0 ومفيش ماشية مستلمة',onclick:async()=>{
-    if(!confirm(`حذف العميل "${c.name}" وكل بياناته؟ (ممكن التراجع بزر ↶)`))return;
+  // العميل ليه بيانات؟ (أرقام في أي سطر أو ملاحظة مكتوبة)
+  const hasData=()=>c.rows.some(r=>['qty','cows','goats','sheep','price','paid','total_override'].some(k=>+r[k])||(r.note||'').trim());
+  const del=h('button',{class:'danger',title:'حذف العميل',onclick:async()=>{
+    if(hasData()){setStatus('⚠ العميل ليه بيانات في الملف — مش ممكن يتمسح',true);return;}
+    if(!confirm(`حذف العميل "${c.name}"؟ (ممكن التراجع بزر ↶)`))return;
     S.data.customers=S.data.customers.filter(x=>x!==c);tab='summary';await structural('حذف عميل — '+c.name);}},'🗑 حذف العميل');
 
   actCtx='عميل '+c.name;
@@ -1206,10 +1210,11 @@ function viewCustomer(c){
     const s={...prev};
     idx.forEach(i=>{const r=c.rows[i];['qty','cows','goats','sheep'].forEach(q=>s[q]+=+r[q]||0);s.total+=rowTot(r);s.paid+=+r.paid||0;});
     Object.keys(F).forEach(k=>F[k].textContent=fmt(r4(s[k])));
-    // زر الحذف: الحساب 0 ومفيش ولا خروف/ماعز/بقرة اتستلموا
-    let T=0,P=0;const cn={cows:0,goats:0,sheep:0};
-    c.rows.forEach(r=>{T+=rowTot(r);P+=+r.paid||0;for(const k in cn)cn[k]+=+r[k]||0;});
-    del.hidden=!(r4(P-T)===0&&r4(cn.cows)===0&&r4(cn.goats)===0&&r4(cn.sheep)===0);
+    // زر الحذف ظاهر في كل الحسابات؛ لو العميل ليه بيانات يبقى ممنوع (مؤشر الممنوع) ومش بيحذف حاجة
+    const bad=hasData();
+    del.classList.toggle('blocked',bad);
+    del.setAttribute('aria-disabled',bad?'true':'false');
+    del.title=bad?'العميل ليه بيانات في الملف — مش ممكن يتمسح':'حذف العميل (مفيش عليه أي بيانات)';
   });
 
   const nd=nextRowDate(mk,idx.map(i=>c.rows[i].date).filter(Boolean));
