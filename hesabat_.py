@@ -720,6 +720,7 @@ th,td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:right}
 th{background:var(--acc2);font-size:13px;white-space:nowrap}
 td.n,th.n{text-align:center}
 tfoot td{font-weight:bold;background:#fafcfb}
+.ledger.dly tfoot tr.bal td{background:var(--acc2);color:var(--acc)}
 input{font:inherit;padding:4px 6px;border:1px solid var(--line);border-radius:6px;width:100%;min-width:0;background:#fff}
 input[type=checkbox]{width:auto;min-width:0}
 input.num{text-align:center}
@@ -1248,7 +1249,12 @@ function viewDaily(){
       h('td',{class:'act'},xbtn(async()=>{d.daily.splice(i,1);await structural('حذف يوم — '+(r.date?fmtD(r.date):'بدون تاريخ'));}))));
   });
   const ft=TYPES.map(()=>h('td',{class:'n'}));
-  const tf=h('tfoot',{},h('tr',{},h('td',{},'إجمالي الشهر'),ft,h('td',{})));
+  // سطر الرصيد المتبقي: في الشهر الحالي بس (مش بيظهر في الشهور السابقة)
+  const tf=h('tfoot',{},
+    h('tr',{},h('td',{},'إجمالي الشهر'),ft,h('td',{})),
+    (mk===curMonth())
+      ? h('tr',{class:'bal'},h('td',{},'رصيد الحيوانات المتبقي'),TYPES.map(t=>h('td',{class:'n'},C('summary.stock.'+t,true))),h('td',{}))
+      : null);
   hooks.push(()=>TYPES.forEach((t,j)=>{ft[j].textContent=fmt(r4(idx.reduce((s,i)=>s+(+d.daily[i][t]||0),0)));}));
   const nd=nextRowDate(mk,idx.map(i=>d.daily[i].date).filter(Boolean),todayISO());
   return h('div',{},h('div',{class:'card'},h('h2',{},'الذبح اليومي — '+monthLabel(mk)),
