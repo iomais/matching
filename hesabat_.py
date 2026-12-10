@@ -741,6 +741,7 @@ a{color:var(--acc);text-decoration:none;font-weight:600}
 button:disabled{opacity:.4;cursor:not-allowed}
 header button.ic{padding:5px 9px;display:inline-flex;align-items:center}
 header button.ic svg{width:20px;height:20px;fill:#fff}
+#undolbl{font-size:12px;line-height:1.25;max-width:460px;padding:4px 9px;border-radius:8px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 input:disabled{background:#eef2f1;color:#555;cursor:not-allowed}
 tr.carry td{background:#f4f8f7}
 .dt{position:relative;display:inline-flex;gap:4px;align-items:center;direction:ltr}
@@ -825,6 +826,7 @@ table.ledger{table-layout:fixed;width:100%}
   <span id="status"></span>
   <span class="sp"></span>
   <button id="undo" class="ic" title="تراجع (Ctrl+Z)" disabled><svg viewBox="0 0 24 24"><path d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z"/></svg></button>
+  <span id="undolbl" hidden></span>
   <label class="btn">⬆ استيراد Excel<input id="imp" type="file" accept=".xlsx" hidden></label>
   <button id="exp">⬇ تصدير Excel</button>
   <button id="bak">💾 نسخة احتياطية</button>
@@ -883,16 +885,43 @@ function setStatus(m,err){const s=$('#status');s.textContent=m;s.className=err?'
 
 /* ── الحفظ والتراجع ── */
 let undoStack=[],lastSnap=null,hooks=[],pendingGlow=null,pendingMsg=null;
-function updUndo(){const b=$('#undo');if(b)b.disabled=!undoStack.length;}
-function commit(){
+let actCtx='';                                   // وصف الصفحة/السطر اللي بيتعدل دلوقتي
+// اسم كل خانة بالعربي — بيظهر في وصف الحركة اللي هيتراجع عنها
+const FLBL={qty:'الكمية',cows:'أبقار',goats:'ماعز',sheep:'خراف',price:'السعر',paid:'المدفوع',
+  note:'الملاحظات',amount:'المبلغ',name:'الاسم',date:'التاريخ',in_summary:'يدخل في الملخص العام',
+  cash_in_hand:'النقدية في اليد',program_bank:'بنك البرنامج',program_cash:'نقدية البرنامج'};
+const tag=(l,c)=>c?l+' — '+c:l;
+function updUndo(){
+  const b=$('#undo'),t=$('#undolbl');
+  const top=undoStack.length?undoStack[undoStack.length-1].label:'';
+  if(b){b.disabled=!undoStack.length;b.title=top?('تراجع: '+top+' (Ctrl+Z)'):'مفيش حاجة تتراجع';}
+  if(t){t.textContent=top?('↶ هيتراجع عن: '+top):'';t.title=top?('هيتراجع عن: '+top):'';t.hidden=!top;}
+}
+function commit(label){                            // كل حركة = لقطة واحدة + وصفها
   const cur=JSON.stringify(S.data);
-  if(cur!==lastSnap){undoStack.push(lastSnap);if(undoStack.length>100)undoStack.shift();lastSnap=cur;updUndo();}
+  if(cur!==lastSnap){
+    undoStack.push({snap:lastSnap,label:label||'تغيير'});
+    if(undoStack.length>100)undoStack.shift();
+    lastSnap=cur;updUndo();
+  }
 }
 function replaceAll(ns){                         // استيراد / استرجاع (ممكن التراجع عنهم)
-  if(lastSnap!==null){undoStack.push(lastSnap);if(undoStack.length>100)undoStack.shift();}
+  if(lastSnap!==null){undoStack.push({snap:lastSnap,label:'استيراد / استرجاع ملف'});if(undoStack.length>100)undoStack.shift();}
   S=ns;lastSnap=JSON.stringify(S.data);updUndo();tab='summary';render();
 }
-function queueSave(){commit();setStatus('… جارٍ الحفظ');clearTimeout(saveTimer);saveTimer=setTimeout(doSave,300);}
+// أي كتابة لسه في خانة (لسه ما اتحفظتش) تتثبت في البيانات قبل أي حاجة تمسح الشاشة
+function flushFocused(){
+  const a=document.activeElement;
+  if(a&&a.tagName==='INPUT'&&typeof a.__apply==='function'){const l=a.__apply();if(l)commit(l);}
+}
+function scrollSnapshot(){
+  return {y:window.scrollY,els:[...document.querySelectorAll('.scroll')].map(e=>e.scrollTop)};
+}
+function scrollRestore(s){
+  window.scrollTo(0,s.y);
+  [...document.querySelectorAll('.scroll')].forEach((e,i)=>{if(s.els[i]!=null)e.scrollTop=s.els[i];});
+}
+function queueSave(label){commit(label);setStatus('… جارٍ الحفظ');clearTimeout(saveTimer);saveTimer=setTimeout(doSave,300);}
 async function doSave(){
   saveTimer=null;
   const my=++seq;
@@ -901,15 +930,18 @@ async function doSave(){
     if(my===seq){S.computed=r.computed;paintAll();setStatus('✔ تم الحفظ');}
   }catch(e){setStatus('⚠ فشل الحفظ: '+e.message,true);}
 }
-async function structural(){commit();clearTimeout(saveTimer);hooks=[];await doSave();render();}   // hooks=[] : الهوكس القديمة بتشاور على أسطر اتمسحت
+async function structural(label){commit(label);clearTimeout(saveTimer);hooks=[];await doSave();render();}   // hooks=[] : الهوكس القديمة بتشاور على أسطر اتمسحت
 async function flush(){if(saveTimer){clearTimeout(saveTimer);await doSave();}}
 async function undo(){
-  if(!undoStack.length)return;
+  flushFocused();                                  // الكتابة اللي لسه في خانة تتثبت، فالتراجع يرجّعها هي بالظبط
+  if(!undoStack.length){updUndo();setStatus('مفيش حاجة تتراجع');return;}
+  const e=undoStack.pop();                         // حركة واحدة بس: آخر واحدة
   clearTimeout(saveTimer);
-  const snap=undoStack.pop();
-  S.data=JSON.parse(snap);lastSnap=snap;updUndo();
+  const sc=scrollSnapshot();
+  S.data=JSON.parse(e.snap);lastSnap=e.snap;updUndo();
   if(tab.startsWith('c:')&&!S.data.customers.some(x=>x.id===tab.slice(2)))tab='summary';
-  await structural();setStatus('↶ تم التراجع');
+  await structural();scrollRestore(sc);
+  setStatus('↶ تم التراجع: '+e.label);
 }
 
 /* ── القيم المحسوبة ── */
@@ -930,18 +962,26 @@ function C(key,sign){const s=h('span',{'data-c':key,'data-sign':sign?'1':null});
 function txt(o,k,cb,type){
   type=type||'text';
   const i=h('input',{type,value:o[k]??''});
-  i.addEventListener('change',()=>{o[k]=(type==='date'&&i.value==='')?null:i.value;queueSave();if(cb)cb();});
+  const ctx=actCtx;
+  i.__apply=()=>{const nv=(type==='date'&&i.value==='')?null:i.value;
+    if(o[k]===nv)return null;o[k]=nv;return tag('تعديل «'+(FLBL[k]||k)+'»',ctx);};
+  i.addEventListener('change',()=>{const l=i.__apply();if(l){queueSave(l);if(cb)cb();}});
   return i;
 }
 function num(o,k,opt){
   opt=opt||{};
   const i=h('input',{type:'number',step:'any',class:'num',value:o[k]??'',placeholder:opt.ph||''});
-  i.addEventListener('change',()=>{const v=i.value;o[k]=v===''?(opt.nullable?null:0):parseFloat(v);queueSave();});
+  const ctx=actCtx;
+  i.__apply=()=>{const v=i.value;const nv=v===''?(opt.nullable?null:0):parseFloat(v);
+    if(o[k]===nv)return null;o[k]=nv;return tag('تعديل «'+(FLBL[k]||k)+'»',ctx);};
+  i.addEventListener('change',()=>{const l=i.__apply();if(l)queueSave(l);});
   return i;
 }
 function chk(o,k){
   const i=h('input',{type:'checkbox'});i.checked=!!o[k];
-  i.addEventListener('change',()=>{o[k]=i.checked;queueSave();renderTabs();});
+  const ctx=actCtx;
+  i.__apply=()=>{if(o[k]===i.checked)return null;o[k]=i.checked;return tag('تعديل «'+(FLBL[k]||k)+'»',ctx);};
+  i.addEventListener('change',()=>{const l=i.__apply();if(l){queueSave(l);renderTabs();}});
   return i;
 }
 const xbtn=(fn,t)=>h('button',{class:'x',title:t||'حذف',onclick:fn},'✕');
@@ -949,7 +989,7 @@ const xbtn=(fn,t)=>h('button',{class:'x',title:t||'حذف',onclick:fn},'✕');
 /* ── التبويبات ── */
 function renderTabs(){
   const t=$('#tabs');t.replaceChildren();
-  const mk=(id,label,cls)=>h('button',{class:(tab===id?'on ':'')+(cls||''),onclick:async()=>{await flush();tab=id;if(id==='daily'){dmonth=curMonth();if(ensureToday()){commit();hooks=[];await doSave();}}render();}},label);
+  const mk=(id,label,cls)=>h('button',{class:(tab===id?'on ':'')+(cls||''),onclick:async()=>{await flush();tab=id;if(id==='daily'){dmonth=curMonth();if(ensureToday()){commit('إضافة يوم — '+fmtD(todayISO()));hooks=[];await doSave();}}render();}},label);
   t.append(mk('summary','📊 الملخص'));
   S.data.customers.forEach(c=>t.append(mk('c:'+c.id,c.name,c.in_summary?'':'off')));
   t.append(mk('daily','🔪 الذبح اليومي'),mk('annual','📅 الذبح السنوي'));
@@ -969,6 +1009,7 @@ function labelTable(t){
   });
 }
 function render(){
+  flushFocused();                                 // عشان أي كتابة لسه في خانة ما تضيعش عند إعادة الرسم
   renderTabs();hooks=[];$('#body').replaceChildren(view());document.querySelectorAll('table.ledger').forEach(labelTable);hooks.forEach(f=>f());
   if(pendingMsg){const m=$('#jmsg');if(m)m.textContent=pendingMsg;pendingMsg=null;}
   if(pendingGlow!==null){
@@ -987,7 +1028,7 @@ async function addCustomer(){
   const name=prompt('اسم العميل الجديد؟');if(!name||!name.trim())return;
   const id='c'+Date.now().toString(36);
   S.data.customers.push({id,name:name.trim(),in_summary:true,rows:[]});
-  tab='c:'+id;await structural();
+  tab='c:'+id;await structural('إضافة عميل — '+name.trim());
 }
 
 /* ── الملخص ── */
@@ -1001,14 +1042,14 @@ function viewSummary(){
     h('td',{class:'n'},C(`customers.${c.id}.balance`,true)),
     h('td',{class:'n'},C(`customers.${c.id}.paid`)))));
   d.extras.forEach((x,i)=>tb.append(h('tr',{},
-    h('td',{},txt(x,'name')),h('td',{},num(x,'amount')),
-    h('td',{class:'n'},xbtn(async()=>{d.extras.splice(i,1);await structural();})))));
+    h('td',{},(actCtx='بند إضافي: '+(x.name||'بدون اسم'),txt(x,'name'))),h('td',{},num(x,'amount')),
+    h('td',{class:'n'},xbtn(async()=>{d.extras.splice(i,1);await structural('حذف بند — '+(x.name||'بدون اسم'));})))));
   root.append(h('div',{class:'card'},
     h('h2',{},'إجمالي المستحقات'),
     h('table',{},h('thead',{},h('tr',{},h('th',{},'البيان'),h('th',{class:'n'},'المديونية'),h('th',{class:'n'},'إجمالي مدفوع'))),
       tb,
       h('tfoot',{},h('tr',{},h('td',{},'اجمالي'),h('td',{class:'n'},C('summary.dues',true)),h('td',{class:'n'},C('summary.paid_total'))))),
-    h('button',{class:'add',onclick:async()=>{d.extras.push({name:'بند جديد',amount:0});await structural();}},'＋ إضافة بند'),
+    h('button',{class:'add',onclick:async()=>{d.extras.push({name:'بند جديد',amount:0});await structural('إضافة بند إضافي');}},'＋ إضافة بند'),
     h('p',{class:'note'},'الرصيد = المدفوع − الإجمالي لكل عميل. البنود الإضافية بتدخل في إجمالي المستحقات.')));
 
   // رصيد الحيوانات
@@ -1017,7 +1058,7 @@ function viewSummary(){
     h('h2',{},'رصيد الحيوانات'),
     h('table',{},h('thead',{},h('tr',{},h('th',{},''),TYPES.map(t=>h('th',{class:'n'},TL[t])))),
       h('tbody',{},
-        row('الرصيد الافتتاحي',t=>num(d.opening,t)),
+        row('الرصيد الافتتاحي',t=>(actCtx='الرصيد الافتتاحي — '+TL[t],num(d.opening,t))),
         row('＋ مستلم من العملاء',t=>C(`summary.received.${t}`)),
         row('− الذبح السنوي (المرحّل)',t=>C(`summary.annual_totals.${t}`)),
         row('− ذبح الشهر الحالي',t=>C(`summary.daily_totals.${t}`)),
@@ -1026,13 +1067,14 @@ function viewSummary(){
 
   // المطابقة
   const bt=h('tbody');
-  d.banks.forEach((b,i)=>bt.append(h('tr',{},h('td',{},txt(b,'name')),h('td',{},num(b,'amount')),
-    h('td',{class:'n'},xbtn(async()=>{d.banks.splice(i,1);await structural();})))));
+  d.banks.forEach((b,i)=>bt.append(h('tr',{},h('td',{},(actCtx='بنك: '+(b.name||'بدون اسم'),txt(b,'name'))),h('td',{},num(b,'amount')),
+    h('td',{class:'n'},xbtn(async()=>{d.banks.splice(i,1);await structural('حذف بنك — '+(b.name||'بدون اسم'));})))));
+  actCtx='المطابقة';
   const kv=(label,cell,bold)=>h('tr',{},h('td',{},bold?h('b',{},label):label),h('td',{class:'n'},cell),h('td',{}));
   root.append(h('div',{class:'card'},
     h('h2',{},'المطابقة'),
     h('table',{},h('thead',{},h('tr',{},h('th',{},'البنك الفعلي (تفصيل)'),h('th',{class:'n'},'المبلغ'),h('th',{}))),bt),
-    h('button',{class:'add',onclick:async()=>{d.banks.push({name:'بنك جديد',amount:0});await structural();}},'＋ إضافة بنك'),
+    h('button',{class:'add',onclick:async()=>{d.banks.push({name:'بنك جديد',amount:0});await structural('إضافة بنك');}},'＋ إضافة بنك'),
     h('table',{style:'margin-top:12px'},h('tbody',{},
       kv('البنك الفعلي',C('summary.bank_total')),
       kv('النقدية في اليد',num(d,'cash_in_hand')),
@@ -1090,7 +1132,8 @@ function dayPicker(onpick){
 }
 function dateCell(r,mk,setMonth,limit){
   const mx=limit&&limit<monthEnd(mk)?limit:monthEnd(mk);
-  return dateInput(r.date??'',async iso=>{r.date=iso;setMonth(r.date.slice(0,7));await structural();},
+  const ctx=actCtx;
+  return dateInput(r.date??'',async iso=>{r.date=iso;setMonth(r.date.slice(0,7));await structural(tag('تغيير «التاريخ»',ctx));},
     {min:monthStart(mk),max:mx,limit});
 }
 /* تاريخ السطر الجديد = اليوم اللي بعد آخر سطر، ولحد آخر يوم في الشهر بس */
@@ -1118,7 +1161,9 @@ function viewCustomer(c){
 
   const del=h('button',{class:'danger',hidden:true,title:'متاح بس لو الحساب 0 ومفيش ماشية مستلمة',onclick:async()=>{
     if(!confirm(`حذف العميل "${c.name}" وكل بياناته؟ (ممكن التراجع بزر ↶)`))return;
-    S.data.customers=S.data.customers.filter(x=>x!==c);tab='summary';await structural();}},'🗑 حذف العميل');
+    S.data.customers=S.data.customers.filter(x=>x!==c);tab='summary';await structural('حذف عميل — '+c.name);}},'🗑 حذف العميل');
+
+  actCtx='عميل '+c.name;
 
   const head=h('div',{class:'card head'},
     h('h2',{class:'print-only',style:'width:100%;margin:0'},'دفتر العميل — '+monthLabel(mk)),
@@ -1146,13 +1191,14 @@ function viewCustomer(c){
     h('td',{},ro(fmt(r4(prev.total)))),h('td',{},ro(fmt(r4(prev.paid)))),h('td',{class:'act'})));
   idx.forEach(i=>{
     const r=c.rows[i];
+    actCtx='عميل '+c.name+' — سطر '+(r.date?fmtD(r.date):'بدون تاريخ');
     tb.append(h('tr',{'data-ri':i},
       h('td',{class:'cd'},dateCell(r,mk,k=>{cmonth[id]=k;})),
       h('td',{class:'cn'},txt(r,'note')),
       ['qty','cows','goats','sheep','price'].map(k=>h('td',{},num(r,k))),
       h('td',{class:'n'},C(`customers.${id}.rows.${i}`)),
       h('td',{},num(r,'paid')),
-      h('td',{class:'act'},xbtn(async()=>{c.rows.splice(i,1);await structural();},'حذف السطر'))));
+      h('td',{class:'act'},xbtn(async()=>{c.rows.splice(i,1);await structural('حذف سطر — عميل '+c.name+' — '+(r.date?fmtD(r.date):'بدون تاريخ'));},'حذف السطر'))));
   });
   const F={};['qty','cows','goats','sheep','total','paid'].forEach(k=>F[k]=h('td',{class:'n'}));
   const tf=h('tfoot',{},h('tr',{},h('td',{colspan:2},'اجمالي (شامل الترحيل)'),F.qty,F.cows,F.goats,F.sheep,h('td',{}),F.total,F.paid,h('td',{})));
@@ -1171,7 +1217,7 @@ function viewCustomer(c){
     h('div',{class:'scroll'},h('table',{class:'ledger cust'},cg,h('thead',{},h('tr',{},heads.map(t=>h('th',{class:'n'},t)))),tb,tf)),
     h('button',{class:'add',disabled:nd?null:true,title:nd?'':'وصلت لآخر يوم في الشهر',onclick:async()=>{
       c.rows.push({date:nd,note:'',qty:0,cows:0,goats:0,sheep:0,price:0,total_override:null,paid:0});
-      pendingGlow=c.rows.length-1;await structural();}},'＋ سطر جديد'),
+      pendingGlow=c.rows.length-1;await structural('إضافة سطر — عميل '+c.name+' — '+fmtD(nd));}},'＋ سطر جديد'),
     h('p',{class:'note'},`صفحة ${monthLabel(mk)}: السطر الجديد بياخد اليوم اللي بعد آخر سطر ولحد آخر يوم في الشهر (${fmtD(monthEnd(mk))}). `
       +'سطر "ترحيل" تاريخه آخر يوم في الشهر اللي قبله، وبيتحسب تلقائي من الشهور اللي قبله ومينفعش يتعدل. إجمالي السطر = (كمية + أبقار + ماعز + خراف) × السعر. المدفوع ممكن يكون بالسالب.'));
 }
@@ -1186,10 +1232,11 @@ function viewDaily(){
   const tb=h('tbody');
   idx.forEach(i=>{
     const r=d.daily[i];
+    actCtx='الذبح اليومي — '+(r.date?fmtD(r.date):'بدون تاريخ');
     tb.append(h('tr',{'data-ri':i},
       h('td',{class:'cd'},dateCell(r,mk,k=>{dmonth=k;},todayISO())),
       TYPES.map(t=>h('td',{},num(r,t))),
-      h('td',{class:'act'},xbtn(async()=>{d.daily.splice(i,1);await structural();}))));
+      h('td',{class:'act'},xbtn(async()=>{d.daily.splice(i,1);await structural('حذف يوم — '+(r.date?fmtD(r.date):'بدون تاريخ'));}))));
   });
   const ft=TYPES.map(()=>h('td',{class:'n'}));
   const tf=h('tfoot',{},h('tr',{},h('td',{},'إجمالي الشهر'),ft,h('td',{})));
@@ -1208,7 +1255,7 @@ function viewDaily(){
       h('colgroup',{},h('col',{class:'c-date'}),TYPES.map(()=>h('col',{class:'c-ty'})),h('col',{class:'c-act'})),
       h('thead',{},h('tr',{},h('th',{},'التاريخ'),TYPES.map(t=>h('th',{class:'n'},TL[t])),h('th',{}))),tb,tf)),
     h('button',{class:'add',disabled:nd?null:true,title:nd?'':(mk>=curMonth()?'وصلت لتاريخ النهارده':'وصلت لآخر يوم في الشهر'),onclick:async()=>{
-      d.daily.push({date:nd,sheep:0,goats:0,cows:0});pendingGlow=d.daily.length-1;await structural();}},'＋ يوم جديد'),
+      d.daily.push({date:nd,sheep:0,goats:0,cows:0});pendingGlow=d.daily.length-1;await structural('إضافة يوم — '+fmtD(nd));}},'＋ يوم جديد'),
     h('p',{class:'note'},'آخر سطر مينفعش يسبق تاريخ النهارده. الصفحة بتضم شهر واحد. بعد ما الشهر يخلص أرقامه بتترحّل تلقائي لـ "الذبح السنوي" (للقراءة فقط هناك)، ولو عدّلت يوم هنا في شهر قديم الرقم السنوي بيتحدّث لوحده.')));
 }
 
@@ -1267,6 +1314,7 @@ function postPrint(){document.querySelectorAll('.pv').forEach(x=>x.remove());}
 window.addEventListener('beforeprint',prePrint);
 window.addEventListener('afterprint',postPrint);
 
+$('#undo').addEventListener('mousedown',e=>e.preventDefault());   // الضغط ما ياخدش الفوكس من الخانة، فالكتابة اللي فيها تتثبت وتتراجع هي نفسها
 $('#undo').onclick=undo;
 document.addEventListener('keydown',e=>{
   if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.code==='KeyZ'){
@@ -1278,7 +1326,7 @@ document.addEventListener('keydown',e=>{
 /* عجلة الماوس متغيّرش قيمة حقل الرقم */
 document.addEventListener('wheel',()=>{const a=document.activeElement;if(a&&a.type==='number')a.blur();},{passive:true});
 
-(async()=>{try{S=await api('/api/state');const added=ensureToday();lastSnap=JSON.stringify(S.data);if(added)await doSave();render();setStatus('جاهز');}catch(e){setStatus('⚠ '+e.message,true);}})();
+(async()=>{try{S=await api('/api/state');const added=ensureToday();lastSnap=JSON.stringify(S.data);if(added)await doSave();updUndo();render();setStatus('جاهز');}catch(e){setStatus('⚠ '+e.message,true);}})();
 </script>
 </body>
 </html>
