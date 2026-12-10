@@ -703,7 +703,6 @@ button,.btn{font:inherit;cursor:pointer;border:1px solid var(--line);background:
 header button,header .btn{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.35)}
 button:hover,.btn:hover{filter:brightness(.96)}
 button.danger{color:var(--neg);border-color:#e9b3b8}
-button.blocked{cursor:not-allowed;opacity:.55;filter:grayscale(.45)}
 button.x{padding:2px 8px;color:var(--neg);border-color:transparent;background:transparent}
 button.add{margin-top:8px;color:var(--acc);border-style:dashed}
 #tabs{display:flex;gap:6px;flex-wrap:wrap;padding:10px 16px 0}
@@ -720,7 +719,6 @@ th,td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:right}
 th{background:var(--acc2);font-size:13px;white-space:nowrap}
 td.n,th.n{text-align:center}
 tfoot td{font-weight:bold;background:#fafcfb}
-.ledger.dly tfoot tr.bal td{background:var(--acc2);color:var(--acc)}
 input{font:inherit;padding:4px 6px;border:1px solid var(--line);border-radius:6px;width:100%;min-width:0;background:#fff}
 input[type=checkbox]{width:auto;min-width:0}
 input.num{text-align:center}
@@ -743,12 +741,8 @@ a{color:var(--acc);text-decoration:none;font-weight:600}
 button:disabled{opacity:.4;cursor:not-allowed}
 header button.ic{padding:5px 9px;display:inline-flex;align-items:center}
 header button.ic svg{width:20px;height:20px;fill:#fff}
-#undolbl{font-size:12px;line-height:1.25;max-width:460px;padding:4px 9px;border-radius:8px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 input:disabled{background:#eef2f1;color:#555;cursor:not-allowed}
 tr.carry td{background:#f4f8f7}
-tr.carry td.sub{padding-inline-start:26px}
-.note.sub2{font-size:12px;margin:1px 0 0;color:var(--acc)}
-.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:6px;background:#e9eeed;color:var(--mut);margin-inline-start:6px;font-weight:600}
 .dt{position:relative;display:inline-flex;gap:4px;align-items:center;direction:ltr}
 .dt input.dt-t{flex:1;width:auto;min-width:84px;text-align:center;direction:ltr}
 .head .dt input.dt-t{flex:none;width:120px}
@@ -831,7 +825,7 @@ table.ledger{table-layout:fixed;width:100%}
   <span id="status"></span>
   <span class="sp"></span>
   <button id="undo" class="ic" title="تراجع (Ctrl+Z)" disabled><svg viewBox="0 0 24 24"><path d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z"/></svg></button>
-  <span id="undolbl" hidden></span>
+  <span id="undolbl" class="btn" hidden></span>
   <label class="btn">⬆ استيراد Excel<input id="imp" type="file" accept=".xlsx" hidden></label>
   <button id="exp">⬇ تصدير Excel</button>
   <button id="bak">💾 نسخة احتياطية</button>
@@ -1216,7 +1210,7 @@ function viewCustomer(c){
     Object.keys(F).forEach(k=>F[k].textContent=fmt(r4(s[k])));
     // زر الحذف ظاهر في كل الحسابات؛ لو العميل ليه بيانات يبقى ممنوع (مؤشر الممنوع) ومش بيحذف حاجة
     const bad=hasData();
-    del.classList.toggle('blocked',bad);
+    del.disabled=bad;
     del.setAttribute('aria-disabled',bad?'true':'false');
     del.title=bad?'العميل ليه بيانات في الملف — مش ممكن يتمسح':'حذف العميل (مفيش عليه أي بيانات)';
   });
@@ -1256,7 +1250,7 @@ function viewDaily(){
   const tf=h('tfoot',{},
     h('tr',{},h('td',{},'إجمالي الشهر'),ft,h('td',{})),
     (mk===curMonth())
-      ? h('tr',{class:'bal'},h('td',{},'المتبقي'),TYPES.map(t=>h('td',{class:'n'},C('summary.stock.'+t,true))),h('td',{}))
+      ? h('tr',{},h('td',{},'المتبقي'),TYPES.map(t=>h('td',{class:'n'},C('summary.stock.'+t,true))),h('td',{}))
       : null);
   hooks.push(()=>TYPES.forEach((t,j)=>{ft[j].textContent=fmt(r4(idx.reduce((s,i)=>s+(+d.daily[i][t]||0),0)));}));
   const nd=nextRowDate(mk,idx.map(i=>d.daily[i].date).filter(Boolean),todayISO());
@@ -1331,7 +1325,7 @@ function viewAnnual(){
   // وبنحط كل شهر جوه الشهر الهجري اللي بيغطي أكبر جزء منه (ولو النص بالنص، الأول)
   const manualYear=+((d.daily.find(r=>r.date)||{}).date||todayISO()).slice(0,4);
   const mrows=months.map(()=>[]);
-  const placed=[];
+  let nManual=0;
   d.annual.forEach(r=>{
     const m=+r.month;if(!(m>=1&&m<=12))return;
     const mm=String(m).padStart(2,'0'),len=new Date(Date.UTC(manualYear,m,0)).getUTCDate();
@@ -1345,40 +1339,38 @@ function viewAnnual(){
       if(ov>bestOv){bestOv=ov;best=i;}
     });
     if(best<0)return;                                // مفيش تقاطع مع السنة الحسابية المعروضة
-    const rec={r,first:manualYear+'-'+mm+'-01',last:manualYear+'-'+mm+'-'+String(len).padStart(2,'0'),ov:bestOv,len};
-    mrows[best].push(rec);placed.push(rec);
+    mrows[best].push(r);nManual++;
     TYPES.forEach(t=>acc[best][t]+=+r[t]||0);        // بتتدمج في إجمالي الشهر الهجري
   });
 
+  const roW=v=>{const i=ro(v);i.setAttribute('size',String(Math.min(140,Math.max(12,v.length+1))));return i;};
   const gm=(a,b)=>{const m1=+a.slice(5,7),m2=+b.slice(5,7);return m1===m2?'شهر '+m1:'شهر '+m1+' و'+m2;};
   const tb=h('tbody');
   months.forEach((b,i)=>{
-    const s=isoOfHijri(b.y,b.m,b.from), e=isoOfHijri(b.y,b.m,b.to);
-    const cell=h('td',{},HMONTHS[b.m-1]+' '+b.y+'هـ ',
-      h('span',{class:'note'},'(من '+fmtD(s)+' إلى '+fmtD(e)+' — '+gm(s,e)+')'));
-    mrows[i].forEach(x=>cell.append(h('div',{class:'note sub2'},'+ مسجّل سابقاً: شهر '+x.r.month+'/'+manualYear
-      +' ('+fmtD(x.first)+' → '+fmtD(x.last)+') = '+TYPES.map(t=>fmt(r4(x.r[t]))+' '+TL[t].replace(/\s*\p{Extended_Pictographic}/gu,'')).join('، '))));
-    tb.append(h('tr',{},cell,TYPES.map(t=>h('td',{class:'n'},fmt(r4(acc[i][t]))))));
+    const s=isoOfHijri(b.y,b.m,b.from),e=isoOfHijri(b.y,b.m,b.to);
+    const lab=HMONTHS[b.m-1]+' '+b.y+'هـ (من '+fmtD(s)+' إلى '+fmtD(e)+' — '+gm(s,e)+')'
+      +(mrows[i].length?' + مسجّل سابقاً (شهر '+mrows[i].map(x=>x.month).join(' و')+'/'+manualYear+')':'');
+    tb.append(h('tr',{class:'carry'},h('td',{},roW(lab)),TYPES.map(t=>h('td',{},ro(fmt(r4(acc[i][t])))))));
   });
 
   const sum=(rows,t)=>rows.reduce((a,x)=>a+(+x[t]||0),0);
   const tot=TYPES.map(()=>h('td',{class:'n'}));
-  const tf=h('tfoot',{},h('tr',{},h('td',{},'إجمالي السنة'),tot));
+  const tf=h('tfoot',{},h('tr',{},h('td',{},'الإجمالي'),tot));
   TYPES.forEach((t,j)=>tot[j].textContent=fmt(r4(sum(acc,t))));
 
   const y0=isoOfHijri(A,12,14), y1=isoOfHijri(A+1,12,13);
-  const empty=TYPES.every(t=>!sum(acc,t)&&!sum(placed.map(x=>x.r),t));
+  const empty=TYPES.every(t=>!sum(acc,t));
   return h('div',{class:'card'},
-    h('h2',{},'الذبح السنوي — سنة '+A+'/'+(A+1)+'هـ ',h('span',{class:'note'},'('+fmtD(y0)+' – '+fmtD(y1)+')')),
+    h('h2',{},'إجمالي الذبح على مدار العام — '+A+'/'+(A+1)+'هـ'),
     h('div',{class:'head'},
       dayPicker(iso=>{ayear=acctOf(hijriOf(iso));render();}),
       yearPicker(A,years,v=>{ayear=v;render();},y=>y+'/'+(y+1)+'هـ'),
       h('span',{class:'note',id:'jmsg'})),
-    h('p',{class:'note'},'السنة الحسابية من 14 ذو الحجة لحد 13 ذو الحجة اللي بعدها. الشهور بالهجري (تقويم أم القرى) وبين قوسين التاريخ الميلادي اللي بيغطيه الشهر.'),
-    empty?h('p',{class:'note'},'مفيش ذبح مسجّل في السنة دي.'):null,
     h('table',{},h('thead',{},h('tr',{},h('th',{},'الشهر'),TYPES.map(t=>h('th',{class:'n'},TL[t])))),tb,tf),
-    placed.length?h('p',{class:'note'},'السطور اللي فيها «+ مسجّل سابقاً» هي الشهور الميلادية اللي اتسجلت في الملف من غير يوم ولا سنة. بنحطها جوه الشهر الهجري اللي بيغطي أكبر جزء منها، وأرقامها داخلة في إجمالي الشهر (وباينة جنبها بتاريخها الميلادي وأرقامها).'):null,
-    h('p',{class:'note'},'الذبح بيتجمّع تلقائي من صفحة "الذبح اليومي" على الشهور الهجرية، ومش بيتعدل من هنا.'));
+    h('p',{class:'note'},'السنة الحسابية من 14 ذو الحجة لحد 13 ذو الحجة اللي بعدها: '+fmtD(y0)+' – '+fmtD(y1)+' (تقويم أم القرى). الشهور بالهجري وبين قوسين التاريخ الميلادي اللي بيغطيه الشهر. '
+      +(nManual?'السطور اللي فيها «+ مسجّل سابقاً» فيها أرقام شهر ميلادي قديم مدموجة في إجمالي الشهر. ':'')
+      +(empty?'مفيش ذبح مسجّل في السنة دي. ':'')
+      +'الأرقام هنا بتترحّل تلقائي من "الذبح اليومي" بعد نهاية كل شهر، ومش بتتعدل من هنا — لتصحيح شهر قديم عدّله في صفحة الذبح اليومي لنفس الشهر.'));
 }
 /* ── أزرار الأعلى ── */
 function download(blob,name){
