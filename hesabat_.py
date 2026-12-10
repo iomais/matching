@@ -746,6 +746,8 @@ header button.ic svg{width:20px;height:20px;fill:#fff}
 #undolbl{font-size:12px;line-height:1.25;max-width:460px;padding:4px 9px;border-radius:8px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 input:disabled{background:#eef2f1;color:#555;cursor:not-allowed}
 tr.carry td{background:#f4f8f7}
+tr.carry td.sub{padding-inline-start:26px}
+.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:6px;background:#e9eeed;color:var(--mut);margin-inline-start:6px;font-weight:600}
 .dt{position:relative;display:inline-flex;gap:4px;align-items:center;direction:ltr}
 .dt input.dt-t{flex:1;width:auto;min-width:84px;text-align:center;direction:ltr}
 .head .dt input.dt-t{flex:none;width:120px}
@@ -1275,49 +1277,118 @@ function viewDaily(){
 }
 
 /* ── الذبح السنوي (تلقائي — للقراءة فقط) ── */
-/* منتقي السنة — نفس شكل منتقي الشهر (أسهم + قائمة) بس للسنين */
-function yearPicker(cur,hint,onpick){
-  const ys=hint.map(y=>+y).concat([+cur,+curMonth().slice(0,4)]);
-  const y0=Math.min(...ys)-1,y1=Math.max(...ys)+1;
+/* منتقي سنة — نفس شكل منتقي الشهر (أسهم + قائمة) بس للسنين */
+function yearPicker(cur,list,onpick,label){
+  const ys=[...new Set(list.map(Number).filter(y=>!isNaN(y)))];
+  if(!ys.includes(+cur))ys.push(+cur);
+  ys.sort((a,b)=>a-b);
   const yr=h('select',{class:'sel',title:'السنة'});
-  for(let y=y0;y<=y1;y++){const o=h('option',{value:y},y);if(y===+cur)o.selected=true;yr.append(o);}
+  ys.forEach(y=>{const o=h('option',{value:y},label?label(y):y);if(y===+cur)o.selected=true;yr.append(o);});
   yr.addEventListener('change',()=>onpick(+yr.value));
   return h('span',{class:'mp'},
     h('button',{title:'السنة السابقة',onclick:()=>onpick(+cur-1)},'›'),yr,
     h('button',{title:'السنة التالية',onclick:()=>onpick(+cur+1)},'‹'));
 }
-function viewAnnual(){
-  const d=S.data,auto=S.computed.summary.annual_auto||[];
-  const cy=curMonth().slice(0,4);
-  const y=ayear||(ayear=cy);
-  const tb=h('tbody'),shown=[];
-  const row=(label,r)=>{shown.push(r);tb.append(h('tr',{class:'carry'},h('td',{},ro(label)),TYPES.map(t=>h('td',{},ro(fmt(r[t]))))));};
-  // الشهور المسجّلة يدوي في الملف ملهاش سنة، فبتتحسب على سنة البرنامج الحالية
-  if(y===cy)d.annual.forEach(r=>row('شهر '+r.month+' (مسجّل سابقًا)',r));
-  auto.filter(a=>String(a.month||'').slice(0,4)===y).forEach(a=>row(monthLabel(a.month),a));
-  // سطر الشهر الحالي (من الذبح اليومي - بيتحدّث لوحده)
-  const curIn={};
-  if(y===cy){
-    const curTd=TYPES.map(t=>{const i=ro('');curIn[t]=i;return h('td',{},i);});
-    tb.append(h('tr',{class:'carry'},h('td',{},ro(monthLabel(curMonth())+' (الشهر الحالي)')),curTd));
-  }
-  const tot=TYPES.map(()=>h('td',{class:'n'}));
-  const tf=h('tfoot',{},h('tr',{},h('td',{},'الإجمالي'),tot));
-  hooks.push(()=>TYPES.forEach((t,j)=>{
-    let s=shown.reduce((a,r)=>a+(+r[t]||0),0);
-    if(y===cy){const cv=+getC(`summary.daily_totals.${t}`)||0;curIn[t].value=fmt(cv);s+=cv;}
-    tot[j].textContent=fmt(r4(s));
-  }));
-  return h('div',{class:'card'},h('h2',{},'إجمالي الذبح على مدار العام — '+y),
-    h('div',{class:'head'},
-      dayPicker(iso=>{ayear=iso.slice(0,4);render();}),
-      yearPicker(y,auto.map(a=>String(a.month||'').slice(0,4)).filter(Boolean),v=>{ayear=String(v);render();}),
-      h('span',{class:'note',id:'jmsg'})),
-    h('table',{},h('thead',{},h('tr',{},h('th',{},'الشهر'),TYPES.map(t=>h('th',{class:'n'},TL[t])))),tb,tf),
-    shown.length?null:h('p',{class:'note'},'مفيش ذبح مسجّل في السنة دي.'),
-    h('p',{class:'note'},'الأرقام هنا بتترحّل تلقائي من "الذبح اليومي" بعد نهاية كل شهر، ومش بتتعدل من هنا. آخر سطر هو الشهر الحالي (لسه شغال) وداخل في الإجمالي. لتصحيح شهر قديم عدّله في صفحة الذبح اليومي لنفس الشهر.'));
+/* ── التقويم الهجري (أم القرى) والسنة الحسابية ── */
+// بدايات شهور أم القرى من 1343هـ: أول رقم = رقم اليوم المختزل لأول يوم، وبعده حرف لكل شهر (1 = 30 يوم، 0 = 29 يوم)
+const UQ_START=23999;
+const UQ_LEN='212212220222112121212121212131202212112212211221112212212211212121221130212121222032121211212212212121112212212121212121212212122112121212212121212121212212112121221121212121212122221211211221222121121121212121212122212121212121212121212121212121212122212121202221212121212122212121212121212121212121212121212122212121221221212121212121212112121222121212112122121212121212212121221122212121211221121122212121211212122122212121212121121212121212212121212121212212112121212212211212121221212121212121212121212211212221221121212122112121212122122121212121212121212122212121221211212121212122112121212122212111212122212121211221212212112121212221211212121221212121212121221212121212121221221211212122121212112121222121211212122212121121122122212112112212212121212121212212121212121212212121211212212212121121212221212112121221221211211221222121121122122122112112122212121211212212212121211212212122121211212122212121121212212212121121222212112111222212211211122212212121121212212212112121212212122121121212212212112121221221211211222122121121122122122112121212122121212112122212121211212212212121121212212211212121212212121212121212212211212112212221121121212221212112121222121211212122122121121212122121212121212122121221121212122212112112122212211211212221212121121221221212112121221221212112121221221211212121222121121212122211212121122212121212112212122121211212122212121121122122212112112212221211211221221212121122121221212121212121212212121121221221212112121222121211211222212121121212212212112121212212121212112212212211211221212221121121221221212121121221212212112121221221211212121222121121121222122112112122122211211212212212121121212212122112121212122122121121212212212112112212221211211221221221121122121222112121212122121212112122122121211212122212121121212212212112121212212122112121212212211212112212221121121212221212112121222121211212122122112121212122121212121212121221221121121222';
+const UQ_STARTS=(()=>{const a=[UQ_START];for(let i=0;i<UQ_LEN.length;i++)a.push(a[i]+28+(+UQ_LEN[i]));return a;})();
+const HMONTHS=['محرم','صفر','ربيع الأول','ربيع الآخر','جمادى الأولى','جمادى الآخرة','رجب','شعبان','رمضان','شوال','ذو القعدة','ذو الحجة'];
+const hijriOf=iso=>{                          // تاريخ ميلادي (YYYY-MM-DD) -> هجري {y,m,d}
+  const r=Math.floor(Date.parse(iso+'T00:00:00Z')/86400000)+40588;
+  let lo=0,hi=UQ_STARTS.length-1;
+  while(lo<hi){const mid=(lo+hi+1)>>1;if(UQ_STARTS[mid]<=r)lo=mid;else hi=mid-1;}
+  return {y:1343+Math.floor(lo/12),m:lo%12+1,d:r-UQ_STARTS[lo]+1};
+};
+const hijriMonthLen=(y,m)=>{const i=(y-1343)*12+(m-1);return UQ_STARTS[i+1]-UQ_STARTS[i];};
+const isoOfHijri=(y,m,d)=>new Date((UQ_STARTS[(y-1343)*12+(m-1)]+d-1-40588)*86400000).toISOString().slice(0,10);
+const acctOf=h=>(h.m===12&&h.d>=14)?h.y:h.y-1;      // السنة الحسابية تبدأ 14 ذو الحجة
+function acctMonths(A){                             // 13 خانة: ذو الحجة (من 14) + محرم..ذو القعدة + ذو الحجة (لحد 13)
+  const out=[{y:A,m:12,from:14,to:hijriMonthLen(A,12)}];
+  for(let m=1;m<=11;m++)out.push({y:A+1,m,from:1,to:hijriMonthLen(A+1,m)});
+  out.push({y:A+1,m:12,from:1,to:13});
+  return out;
 }
 
+function viewAnnual(){
+  const d=S.data;
+  const curA=acctOf(hijriOf(todayISO()));
+  const dataYears=[...new Set(d.daily.filter(r=>r.date).map(r=>acctOf(hijriOf(r.date))))].sort((a,b)=>a-b);
+  const A=(ayear&&ayear>1300&&ayear<1600)?ayear:(ayear=curA);
+  const years=[...new Set([...dataYears,curA-1,curA,curA+1,A])].sort((a,b)=>a-b);
+  const months=acctMonths(A);                        // ١٣ خانة: ذو الحجة (من 14) + محرم..ذو القعدة + ذو الحجة (لحد 13)
+  const acc=months.map(()=>({sheep:0,goats:0,cows:0}));
+  d.daily.forEach(r=>{
+    if(!r.date)return;
+    const hj=hijriOf(r.date);
+    if(acctOf(hj)!==A)return;
+    const bi=(hj.m===12&&hj.d>=14)?0:(hj.m===12?12:hj.m);
+    TYPES.forEach(t=>acc[bi][t]+=+r[t]||0);
+  });
+  // الشهور الميلادية المسجّلة يدويًا ملهاش يوم ولا سنة في الملف: بنفترض سنة أول بيانات يومية،
+  // وبنحط كل شهر جوه الشهر الهجري اللي بيغطي أكبر جزء منه (ولو النص بالنص، الأول)
+  const manualYear=+((d.daily.find(r=>r.date)||{}).date||todayISO()).slice(0,4);
+  const mrows=months.map(()=>[]);
+  const placed=[];
+  d.annual.forEach(r=>{
+    const m=+r.month;if(!(m>=1&&m<=12))return;
+    const mm=String(m).padStart(2,'0'),len=new Date(Date.UTC(manualYear,m,0)).getUTCDate();
+    let best=-1,bestOv=0;
+    months.forEach((b,i)=>{
+      let ov=0;
+      for(let dd=1;dd<=len;dd++){
+        const hj=hijriOf(manualYear+'-'+mm+'-'+String(dd).padStart(2,'0'));
+        if(hj.y===b.y&&hj.m===b.m&&hj.d>=b.from&&hj.d<=b.to)ov++;
+      }
+      if(ov>bestOv){bestOv=ov;best=i;}
+    });
+    if(best<0)return;                                // مفيش تقاطع مع السنة الحسابية المعروضة
+    const rec={r,first:manualYear+'-'+mm+'-01',last:manualYear+'-'+mm+'-'+String(len).padStart(2,'0'),ov:bestOv,len};
+    mrows[best].push(rec);placed.push(rec);
+  });
+
+  const gm=(a,b)=>{const m1=+a.slice(5,7),m2=+b.slice(5,7);return m1===m2?'شهر '+m1:'شهر '+m1+' و'+m2;};
+  const tb=h('tbody');
+  months.forEach((b,i)=>{
+    const s=isoOfHijri(b.y,b.m,b.from), e=isoOfHijri(b.y,b.m,b.to);
+    tb.append(h('tr',{},h('td',{},HMONTHS[b.m-1]+' '+b.y+'هـ ',
+      h('span',{class:'note'},'(من '+fmtD(s)+' إلى '+fmtD(e)+' — '+gm(s,e)+')')),
+      TYPES.map(t=>h('td',{class:'n'},fmt(r4(acc[i][t]))))));
+    mrows[i].forEach(x=>{
+      tb.append(h('tr',{class:'carry'},h('td',{class:'sub'},'شهر '+x.r.month+'/'+manualYear+' ',
+        h('span',{class:'tag'},'مسجل سابقاً'),h('span',{class:'note'},'(من '+fmtD(x.first)+' إلى '+fmtD(x.last)+' — شهر '+x.r.month+')')),
+        TYPES.map(t=>h('td',{class:'n'},fmt(r4(x.r[t]))))));
+    });
+  });
+
+  const sum=(rows,t)=>rows.reduce((a,x)=>a+(+x[t]||0),0);
+  const tot=TYPES.map(()=>h('td',{class:'n'}));
+  const tf=h('tfoot',{},h('tr',{},h('td',{},'إجمالي السنة (اليومي)'),tot));
+  TYPES.forEach((t,j)=>tot[j].textContent=fmt(r4(sum(acc,t))));
+  if(placed.length){
+    const mt=TYPES.map(()=>h('td',{class:'n'})),gt=TYPES.map(()=>h('td',{class:'n'}));
+    tf.append(h('tr',{},h('td',{},'إجمالي المسجّل سابقاً'),mt),h('tr',{},h('td',{},'الإجمالي الكلي'),gt));
+    TYPES.forEach((t,j)=>{
+      mt[j].textContent=fmt(r4(sum(placed.map(x=>x.r),t)));
+      gt[j].textContent=fmt(r4(sum(acc,t)+sum(placed.map(x=>x.r),t)));
+    });
+  }
+
+  const y0=isoOfHijri(A,12,14), y1=isoOfHijri(A+1,12,13);
+  const empty=TYPES.every(t=>!sum(acc,t)&&!sum(placed.map(x=>x.r),t));
+  return h('div',{class:'card'},
+    h('h2',{},'الذبح السنوي — سنة '+A+'/'+(A+1)+'هـ ',h('span',{class:'note'},'('+fmtD(y0)+' – '+fmtD(y1)+')')),
+    h('div',{class:'head'},
+      dayPicker(iso=>{ayear=acctOf(hijriOf(iso));render();}),
+      yearPicker(A,years,v=>{ayear=v;render();},y=>y+'/'+(y+1)+'هـ'),
+      h('span',{class:'note',id:'jmsg'})),
+    h('p',{class:'note'},'السنة الحسابية من 14 ذو الحجة لحد 13 ذو الحجة اللي بعدها. الشهور بالهجري (تقويم أم القرى) وبين قوسين التاريخ الميلادي اللي بيغطيه الشهر.'),
+    empty?h('p',{class:'note'},'مفيش ذبح مسجّل في السنة دي.'):null,
+    h('table',{},h('thead',{},h('tr',{},h('th',{},'الشهر'),TYPES.map(t=>h('th',{class:'n'},TL[t])))),tb,tf),
+    placed.length?h('p',{class:'note'},'السطور اللي عليها «مسجل سابقاً» هي الشهور الميلادية اللي اتسجلت في الملف من غير يوم ولا سنة، فبنعرضها بتاريخها الميلادي وبنحطها جوه الشهر الهجري اللي بيغطي أكبر جزء منها — أرقامها مش داخلة في إجمالي الشهر الهجري فوقها.'):null,
+    h('p',{class:'note'},'الذبح بيتجمّع تلقائي من صفحة "الذبح اليومي" على الشهور الهجرية، ومش بيتعدل من هنا.'));
+}
 /* ── أزرار الأعلى ── */
 function download(blob,name){
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;
