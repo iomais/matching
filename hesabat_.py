@@ -747,6 +747,7 @@ header button.ic svg{width:20px;height:20px;fill:#fff}
 input:disabled{background:#eef2f1;color:#555;cursor:not-allowed}
 tr.carry td{background:#f4f8f7}
 tr.carry td.sub{padding-inline-start:26px}
+.note.sub2{font-size:12px;margin:1px 0 0;color:var(--acc)}
 .tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:6px;background:#e9eeed;color:var(--mut);margin-inline-start:6px;font-weight:600}
 .dt{position:relative;display:inline-flex;gap:4px;align-items:center;direction:ltr}
 .dt input.dt-t{flex:1;width:auto;min-width:84px;text-align:center;direction:ltr}
@@ -1346,34 +1347,24 @@ function viewAnnual(){
     if(best<0)return;                                // مفيش تقاطع مع السنة الحسابية المعروضة
     const rec={r,first:manualYear+'-'+mm+'-01',last:manualYear+'-'+mm+'-'+String(len).padStart(2,'0'),ov:bestOv,len};
     mrows[best].push(rec);placed.push(rec);
+    TYPES.forEach(t=>acc[best][t]+=+r[t]||0);        // بتتدمج في إجمالي الشهر الهجري
   });
 
   const gm=(a,b)=>{const m1=+a.slice(5,7),m2=+b.slice(5,7);return m1===m2?'شهر '+m1:'شهر '+m1+' و'+m2;};
   const tb=h('tbody');
   months.forEach((b,i)=>{
     const s=isoOfHijri(b.y,b.m,b.from), e=isoOfHijri(b.y,b.m,b.to);
-    tb.append(h('tr',{},h('td',{},HMONTHS[b.m-1]+' '+b.y+'هـ ',
-      h('span',{class:'note'},'(من '+fmtD(s)+' إلى '+fmtD(e)+' — '+gm(s,e)+')')),
-      TYPES.map(t=>h('td',{class:'n'},fmt(r4(acc[i][t]))))));
-    mrows[i].forEach(x=>{
-      tb.append(h('tr',{class:'carry'},h('td',{class:'sub'},'شهر '+x.r.month+'/'+manualYear+' ',
-        h('span',{class:'tag'},'مسجل سابقاً'),h('span',{class:'note'},'(من '+fmtD(x.first)+' إلى '+fmtD(x.last)+' — شهر '+x.r.month+')')),
-        TYPES.map(t=>h('td',{class:'n'},fmt(r4(x.r[t]))))));
-    });
+    const cell=h('td',{},HMONTHS[b.m-1]+' '+b.y+'هـ ',
+      h('span',{class:'note'},'(من '+fmtD(s)+' إلى '+fmtD(e)+' — '+gm(s,e)+')'));
+    mrows[i].forEach(x=>cell.append(h('div',{class:'note sub2'},'+ مسجّل سابقاً: شهر '+x.r.month+'/'+manualYear
+      +' ('+fmtD(x.first)+' → '+fmtD(x.last)+') = '+TYPES.map(t=>fmt(r4(x.r[t]))+' '+TL[t].replace(/\s*\p{Extended_Pictographic}/gu,'')).join('، '))));
+    tb.append(h('tr',{},cell,TYPES.map(t=>h('td',{class:'n'},fmt(r4(acc[i][t]))))));
   });
 
   const sum=(rows,t)=>rows.reduce((a,x)=>a+(+x[t]||0),0);
   const tot=TYPES.map(()=>h('td',{class:'n'}));
-  const tf=h('tfoot',{},h('tr',{},h('td',{},'إجمالي السنة (اليومي)'),tot));
+  const tf=h('tfoot',{},h('tr',{},h('td',{},'إجمالي السنة'),tot));
   TYPES.forEach((t,j)=>tot[j].textContent=fmt(r4(sum(acc,t))));
-  if(placed.length){
-    const mt=TYPES.map(()=>h('td',{class:'n'})),gt=TYPES.map(()=>h('td',{class:'n'}));
-    tf.append(h('tr',{},h('td',{},'إجمالي المسجّل سابقاً'),mt),h('tr',{},h('td',{},'الإجمالي الكلي'),gt));
-    TYPES.forEach((t,j)=>{
-      mt[j].textContent=fmt(r4(sum(placed.map(x=>x.r),t)));
-      gt[j].textContent=fmt(r4(sum(acc,t)+sum(placed.map(x=>x.r),t)));
-    });
-  }
 
   const y0=isoOfHijri(A,12,14), y1=isoOfHijri(A+1,12,13);
   const empty=TYPES.every(t=>!sum(acc,t)&&!sum(placed.map(x=>x.r),t));
@@ -1386,7 +1377,7 @@ function viewAnnual(){
     h('p',{class:'note'},'السنة الحسابية من 14 ذو الحجة لحد 13 ذو الحجة اللي بعدها. الشهور بالهجري (تقويم أم القرى) وبين قوسين التاريخ الميلادي اللي بيغطيه الشهر.'),
     empty?h('p',{class:'note'},'مفيش ذبح مسجّل في السنة دي.'):null,
     h('table',{},h('thead',{},h('tr',{},h('th',{},'الشهر'),TYPES.map(t=>h('th',{class:'n'},TL[t])))),tb,tf),
-    placed.length?h('p',{class:'note'},'السطور اللي عليها «مسجل سابقاً» هي الشهور الميلادية اللي اتسجلت في الملف من غير يوم ولا سنة، فبنعرضها بتاريخها الميلادي وبنحطها جوه الشهر الهجري اللي بيغطي أكبر جزء منها — أرقامها مش داخلة في إجمالي الشهر الهجري فوقها.'):null,
+    placed.length?h('p',{class:'note'},'السطور اللي فيها «+ مسجّل سابقاً» هي الشهور الميلادية اللي اتسجلت في الملف من غير يوم ولا سنة. بنحطها جوه الشهر الهجري اللي بيغطي أكبر جزء منها، وأرقامها داخلة في إجمالي الشهر (وباينة جنبها بتاريخها الميلادي وأرقامها).'):null,
     h('p',{class:'note'},'الذبح بيتجمّع تلقائي من صفحة "الذبح اليومي" على الشهور الهجرية، ومش بيتعدل من هنا.'));
 }
 /* ── أزرار الأعلى ── */
