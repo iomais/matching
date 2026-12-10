@@ -1253,7 +1253,7 @@ function viewDaily(){
   const tf=h('tfoot',{},
     h('tr',{},h('td',{},'إجمالي الشهر'),ft,h('td',{})),
     (mk===curMonth())
-      ? h('tr',{class:'bal'},h('td',{},'رصيد الحيوانات المتبقي'),TYPES.map(t=>h('td',{class:'n'},C('summary.stock.'+t,true))),h('td',{}))
+      ? h('tr',{class:'bal'},h('td',{},'المتبقي'),TYPES.map(t=>h('td',{class:'n'},C('summary.stock.'+t,true))),h('td',{}))
       : null);
   hooks.push(()=>TYPES.forEach((t,j)=>{ft[j].textContent=fmt(r4(idx.reduce((s,i)=>s+(+d.daily[i][t]||0),0)));}));
   const nd=nextRowDate(mk,idx.map(i=>d.daily[i].date).filter(Boolean),todayISO());
