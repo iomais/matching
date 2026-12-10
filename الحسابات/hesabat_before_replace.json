@@ -1,0 +1,23 @@
+{
+ "version": 1,
+ "customers": [],
+ "extras": [],
+ "opening": {
+  "sheep": 0,
+  "goats": 0,
+  "cows": 0
+ },
+ "banks": [],
+ "cash_in_hand": 0,
+ "program_bank": 0,
+ "program_cash": 0,
+ "daily": [
+  {
+   "date": "2026-12-08",
+   "sheep": 0,
+   "goats": 0,
+   "cows": 0
+  }
+ ],
+ "annual": []
+}
