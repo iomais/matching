@@ -1287,16 +1287,17 @@ function viewAnnual(){
   const d=S.data,auto=S.computed.summary.annual_auto||[];
   const cy=curMonth().slice(0,4);
   const y=ayear||(ayear=cy);
-  const tb=h('tbody'),shown=[];
-  const row=(label,r)=>{shown.push(r);tb.append(h('tr',{class:'carry'},h('td',{},ro(label)),TYPES.map(t=>h('td',{},ro(fmt(r[t]))))));};
+  const tb=h('tbody'),shown=[],riOf={};
+  const row=(label,r,key)=>{shown.push(r);riOf[key]=shown.length-1;tb.append(h('tr',{class:'carry','data-ri':riOf[key]},h('td',{},ro(label)),TYPES.map(t=>h('td',{},ro(fmt(r[t]))))));};
   // الشهور المسجّلة يدوي في الملف ملهاش سنة، فبتتحسب على سنة البرنامج الحالية
-  if(y===cy)d.annual.forEach(r=>row('شهر '+r.month+' (مسجّل سابقًا)',r));
-  auto.filter(a=>String(a.month||'').slice(0,4)===y).forEach(a=>row(monthLabel(a.month),a));
+  if(y===cy)d.annual.forEach(r=>row('شهر '+r.month+' (مسجّل سابقًا)',r,cy+'-'+String(r.month).padStart(2,'0')));
+  auto.filter(a=>String(a.month||'').slice(0,4)===y).forEach(a=>row(monthLabel(a.month),a,String(a.month).slice(0,7)));
   // سطر الشهر الحالي (من الذبح اليومي - بيتحدّث لوحده)
   const curIn={};
   if(y===cy){
     const curTd=TYPES.map(t=>{const i=ro('');curIn[t]=i;return h('td',{},i);});
-    tb.append(h('tr',{class:'carry'},h('td',{},ro(monthLabel(curMonth())+' (الشهر الحالي)')),curTd));
+    riOf[curMonth()]=shown.length;
+    tb.append(h('tr',{class:'carry','data-ri':shown.length},h('td',{},ro(monthLabel(curMonth())+' (الشهر الحالي)')),curTd));
   }
   const tot=TYPES.map(()=>h('td',{class:'n'}));
   const tf=h('tfoot',{},h('tr',{},h('td',{},'الإجمالي'),tot));
@@ -1307,7 +1308,11 @@ function viewAnnual(){
   }));
   return h('div',{class:'card'},h('h2',{},'إجمالي الذبح على مدار العام — '+y),
     h('div',{class:'head'},
-      dayPicker(iso=>{ayear=iso.slice(0,4);render();}),
+      h('span',{class:'pk'},'📆 اذهب للشهر ',monthPicker(y+'-'+curMonth().slice(5,7),
+        auto.map(a=>String(a.month||'').slice(0,7)).filter(Boolean),
+        k=>{ayear=k.slice(0,4);
+          if(k in riOf){pendingGlow=riOf[k];}else{pendingGlow=null;pendingMsg='مفيش سطر للشهر ده';}
+          render();})),
       yearPicker(y,auto.map(a=>String(a.month||'').slice(0,4)).filter(Boolean),v=>{ayear=String(v);render();}),
       h('span',{class:'note',id:'jmsg'})),
     h('table',{},h('thead',{},h('tr',{},h('th',{},'الشهر'),TYPES.map(t=>h('th',{class:'n'},TL[t])))),tb,tf),
