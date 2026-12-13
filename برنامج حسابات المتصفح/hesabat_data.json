@@ -1,0 +1,1900 @@
+{
+ "version": 1,
+ "customers": [
+  {
+   "id": "c",
+   "name": "جيرا",
+   "in_summary": true,
+   "rows": [
+    {
+     "date": "2026-09-22",
+     "note": "ترحيل",
+     "qty": 1,
+     "cows": 0,
+     "goats": 26,
+     "sheep": 165,
+     "price": 0,
+     "total_override": 16417600,
+     "paid": 16493500
+    },
+    {
+     "date": "2026-09-11",
+     "note": "إطعام الجمعة",
+     "qty": 1,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 0,
+     "price": 17200,
+     "total_override": null,
+     "paid": 5000000
+    },
+    {
+     "date": "2026-09-18",
+     "note": "إطعام الجمعة",
+     "qty": 1,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 0,
+     "price": 13000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": "2026-09-25",
+     "note": "إطعام الجمعة",
+     "qty": 1,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 0,
+     "price": 13000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": "2026-09-22",
+     "note": "",
+     "qty": 0,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 9,
+     "price": 80000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": "2026-09-23",
+     "note": "",
+     "qty": 0,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 17,
+     "price": 80000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": "2026-09-26",
+     "note": "",
+     "qty": 0,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 10,
+     "price": 80000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": "2026-10-03",
+     "note": "",
+     "qty": 0,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 20,
+     "price": 80000,
+     "total_override": null,
+     "paid": -400000
+    },
+    {
+     "date": "2026-10-02",
+     "note": "إطعام الجمعة",
+     "qty": 1,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 0,
+     "price": 14000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": "2026-10-09",
+     "note": "إطعام الجمعة",
+     "qty": 1,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 0,
+     "price": 12000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": "2026-10-16",
+     "note": "إطعام الجمعة",
+     "qty": 1,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 0,
+     "price": 13000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": "2026-10-23",
+     "note": "إطعام الجمعة",
+     "qty": 1,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 0,
+     "price": 13000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": null,
+     "note": "",
+     "qty": 0,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 5,
+     "price": 80000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": "2026-10-26",
+     "note": "من عيسى",
+     "qty": 1,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 0,
+     "price": 0,
+     "total_override": null,
+     "paid": 400000
+    },
+    {
+     "date": "2026-10-30",
+     "note": "إطعام الجمعة",
+     "qty": 1,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 0,
+     "price": 75500,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": "2026-11-10",
+     "note": "بنزين توزيع المصاحف",
+     "qty": 1,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 0,
+     "price": 30000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": "2026-11-06",
+     "note": "إطعام الجمعة",
+     "qty": 1,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 0,
+     "price": 13000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": "2026-11-14",
+     "note": "إطعام الجمعة",
+     "qty": 1,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 0,
+     "price": 13000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": "2026-11-20",
+     "note": "إطعام الجمعة",
+     "qty": 1,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 0,
+     "price": 13000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": "2026-11-27",
+     "note": "إطعام الجمعة",
+     "qty": 1,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 0,
+     "price": 13000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": "2026-12-02",
+     "note": "تذكرة القطار",
+     "qty": 2,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 0,
+     "price": 50500,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": "2026-12-03",
+     "note": "الفندق",
+     "qty": 1,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 0,
+     "price": 41500,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": "2026-12-04",
+     "note": "تكاليف الإطعام",
+     "qty": 1,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 0,
+     "price": 13000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": "2026-12-05",
+     "note": "",
+     "qty": 0,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 0,
+     "price": 0,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": "2026-12-06",
+     "note": "",
+     "qty": 0,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 0,
+     "price": 0,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": "2026-12-07",
+     "note": "",
+     "qty": 0,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 0,
+     "price": 0,
+     "total_override": null,
+     "paid": 0
+    }
+   ]
+  },
+  {
+   "id": "c2",
+   "name": "عيسي",
+   "in_summary": true,
+   "rows": [
+    {
+     "date": "2026-11-01",
+     "note": "ترحيل",
+     "qty": 0,
+     "cows": 61,
+     "goats": 79,
+     "sheep": 686,
+     "price": 0,
+     "total_override": 128044500,
+     "paid": 131013000
+    },
+    {
+     "date": "2026-11-04",
+     "note": "",
+     "qty": 0,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 35,
+     "price": 80000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": null,
+     "note": "",
+     "qty": 0,
+     "cows": 2,
+     "goats": 0,
+     "sheep": 0,
+     "price": 430000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": null,
+     "note": "بنزين",
+     "qty": 1,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 0,
+     "price": 50000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": null,
+     "note": "اوراق",
+     "qty": 1,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 0,
+     "price": 12500,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": null,
+     "note": "رصيد",
+     "qty": 1,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 0,
+     "price": 5000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": "2026-11-05",
+     "note": "",
+     "qty": 0,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 10,
+     "price": 80000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": null,
+     "note": "",
+     "qty": 0,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 13,
+     "price": 80000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": "2026-11-06",
+     "note": "",
+     "qty": 0,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 6,
+     "price": 80000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": null,
+     "note": "",
+     "qty": 0,
+     "cows": 0,
+     "goats": 15,
+     "sheep": 0,
+     "price": 70000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": null,
+     "note": "أوراق الذبح",
+     "qty": 1,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 0,
+     "price": 3000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": "2026-11-07",
+     "note": "الفلوس لزولا",
+     "qty": 0,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 14,
+     "price": 80000,
+     "total_override": null,
+     "paid": -2700000
+    },
+    {
+     "date": null,
+     "note": "تنظيف السيارة",
+     "qty": 1,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 0,
+     "price": 5000,
+     "total_override": null,
+     "paid": 10000000
+    },
+    {
+     "date": null,
+     "note": "رواتب إلا مقدد",
+     "qty": 1,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 0,
+     "price": 1190000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": null,
+     "note": "أوراق الذبح",
+     "qty": 1,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 0,
+     "price": 3000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": null,
+     "note": "مصروفات البنك",
+     "qty": 1,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 0,
+     "price": 15000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": "2026-11-08",
+     "note": "بنزين",
+     "qty": 1,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 0,
+     "price": 50000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": null,
+     "note": "راتب مقداد",
+     "qty": 1,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 0,
+     "price": 180000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": "2026-11-09",
+     "note": "",
+     "qty": 0,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 11,
+     "price": 80000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": "2026-11-10",
+     "note": "",
+     "qty": 0,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 3,
+     "price": 80000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": null,
+     "note": "",
+     "qty": 0,
+     "cows": 2,
+     "goats": 0,
+     "sheep": 0,
+     "price": 430000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": null,
+     "note": "أوراق الذبح",
+     "qty": 1,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 0,
+     "price": 16000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": "2026-11-11",
+     "note": "",
+     "qty": 0,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 5,
+     "price": 80000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": "2026-11-12",
+     "note": "",
+     "qty": 0,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 6,
+     "price": 80000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": null,
+     "note": "بنزين",
+     "qty": 1,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 0,
+     "price": 50000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": "2026-11-13",
+     "note": "",
+     "qty": 0,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 0,
+     "price": 0,
+     "total_override": null,
+     "paid": 10000000
+    },
+    {
+     "date": "2026-11-14",
+     "note": "الأموال لزولا",
+     "qty": 0,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 20,
+     "price": 80000,
+     "total_override": null,
+     "paid": -2100000
+    },
+    {
+     "date": null,
+     "note": "بنزين",
+     "qty": 1,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 0,
+     "price": 50000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": "2026-11-15",
+     "note": "",
+     "qty": 0,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 7,
+     "price": 80000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": null,
+     "note": "",
+     "qty": 0,
+     "cows": 2,
+     "goats": 0,
+     "sheep": 0,
+     "price": 430000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": null,
+     "note": "مصروفات البنك",
+     "qty": 1,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 0,
+     "price": 15000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": "2026-11-16",
+     "note": "",
+     "qty": 0,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 14,
+     "price": 80000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": "2026-11-17",
+     "note": "بنزين",
+     "qty": 1,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 0,
+     "price": 50000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": "2026-11-18",
+     "note": "",
+     "qty": 0,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 0,
+     "price": 0,
+     "total_override": null,
+     "paid": 10000000
+    },
+    {
+     "date": null,
+     "note": "لزولا",
+     "qty": 0,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 0,
+     "price": 0,
+     "total_override": null,
+     "paid": -1700000
+    },
+    {
+     "date": null,
+     "note": "مصروفات البنك",
+     "qty": 1,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 0,
+     "price": 15000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": "2026-11-20",
+     "note": "أوراق الذبح",
+     "qty": 1,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 0,
+     "price": 5000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": null,
+     "note": "أوراق الذبح",
+     "qty": 1,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 0,
+     "price": 6000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": null,
+     "note": "رصيد",
+     "qty": 1,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 0,
+     "price": 5000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": null,
+     "note": "بنزين",
+     "qty": 1,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 0,
+     "price": 50000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": "2026-11-21",
+     "note": "أوراق الذبح",
+     "qty": 1,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 0,
+     "price": 10000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": "2026-11-22",
+     "note": "أوراق الذبح",
+     "qty": 1,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 0,
+     "price": 5000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": "2026-11-23",
+     "note": "أوراق الذبح",
+     "qty": 1,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 0,
+     "price": 3000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": "2026-11-24",
+     "note": "أوراق الذبح",
+     "qty": 1,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 0,
+     "price": 1000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": null,
+     "note": "دواء",
+     "qty": 1,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 0,
+     "price": 8500,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": "2026-11-25",
+     "note": "",
+     "qty": 0,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 67,
+     "price": 78000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": null,
+     "note": "بنزين",
+     "qty": 1,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 0,
+     "price": 50000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": null,
+     "note": "أوراق الذبح",
+     "qty": 1,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 0,
+     "price": 7000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": null,
+     "note": "رصيد",
+     "qty": 1,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 0,
+     "price": 5000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": "2026-11-26",
+     "note": "أوراق الذبح",
+     "qty": 1,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 0,
+     "price": 8000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": null,
+     "note": "رصيد",
+     "qty": 1,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 0,
+     "price": 2000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": "2026-11-29",
+     "note": "",
+     "qty": 0,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 28,
+     "price": 78000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": null,
+     "note": "أوراق الذبح",
+     "qty": 1,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 0,
+     "price": 10000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": null,
+     "note": "بنزين",
+     "qty": 1,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 0,
+     "price": 50000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": "2026-11-30",
+     "note": "",
+     "qty": 0,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 11,
+     "price": 78000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": "2026-11-30",
+     "note": "أوراق الذبح",
+     "qty": 1,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 0,
+     "price": 6000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": "2026-12-01",
+     "note": "أوراق الذبح",
+     "qty": 1,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 0,
+     "price": 5000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": "2026-12-03",
+     "note": "",
+     "qty": 0,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 2,
+     "price": 78000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": "2026-12-04",
+     "note": "",
+     "qty": 0,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 18,
+     "price": 78000,
+     "total_override": null,
+     "paid": 10000000
+    },
+    {
+     "date": "2026-12-04",
+     "note": "بنزين",
+     "qty": 1,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 0,
+     "price": 50000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": "2026-12-04",
+     "note": "أوراق",
+     "qty": 1,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 0,
+     "price": 11000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": "2026-12-04",
+     "note": "رصيد",
+     "qty": 1,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 0,
+     "price": 5000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": "2026-12-04",
+     "note": "مصروفات البنك",
+     "qty": 1,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 0,
+     "price": 15000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": "2026-12-05",
+     "note": "",
+     "qty": 0,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 10,
+     "price": 78000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": "2026-12-05",
+     "note": "أوراق",
+     "qty": 1,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 0,
+     "price": 4500,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": "2026-12-06",
+     "note": "رصيد للمؤسسة",
+     "qty": 1,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 0,
+     "price": 35000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": "2026-12-06",
+     "note": "بنزين",
+     "qty": 1,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 0,
+     "price": 50000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": "2026-12-06",
+     "note": "أوراق",
+     "qty": 1,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 0,
+     "price": 6500,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": "2026-12-06",
+     "note": "رواتب",
+     "qty": 1,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 0,
+     "price": 1390000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": "2026-12-08",
+     "note": "كهرباء",
+     "qty": 1,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 0,
+     "price": 80000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": "2026-12-08",
+     "note": "بنزين",
+     "qty": 1,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 0,
+     "price": 50000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": "2026-12-09",
+     "note": "",
+     "qty": 0,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 55,
+     "price": 78000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": "2026-12-09",
+     "note": "",
+     "qty": 0,
+     "cows": 2,
+     "goats": 0,
+     "sheep": 0,
+     "price": 430000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": "2026-12-09",
+     "note": "تنظيف السيارة",
+     "qty": 1,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 0,
+     "price": 5000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": "2026-12-09",
+     "note": "دواء الأرز (سم فئران)",
+     "qty": 1,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 0,
+     "price": 5000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": "2026-12-09",
+     "note": "أرز",
+     "qty": 10,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 0,
+     "price": 60000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": "2026-12-12",
+     "note": "",
+     "qty": 0,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 0,
+     "price": 0,
+     "total_override": null,
+     "paid": 0
+    }
+   ]
+  },
+  {
+   "id": "c3",
+   "name": "زولا",
+   "in_summary": true,
+   "rows": [
+    {
+     "date": "2026-11-03",
+     "note": "ترحيل",
+     "qty": 0,
+     "cows": 0,
+     "goats": 43,
+     "sheep": 494,
+     "price": 0,
+     "total_override": 41856000,
+     "paid": 41536000
+    },
+    {
+     "date": "2026-11-02",
+     "note": "",
+     "qty": 0,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 16,
+     "price": 80000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": "2026-11-04",
+     "note": "",
+     "qty": 0,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 2,
+     "price": 80000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": "2026-11-06",
+     "note": "من عيسى",
+     "qty": 0,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 12,
+     "price": 80000,
+     "total_override": null,
+     "paid": 2700000
+    },
+    {
+     "date": "2026-11-08",
+     "note": "",
+     "qty": 0,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 4,
+     "price": 80000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": "2026-11-09",
+     "note": "",
+     "qty": 0,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 4,
+     "price": 80000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": "2026-11-10",
+     "note": "",
+     "qty": 0,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 18,
+     "price": 80000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": "2026-11-14",
+     "note": "من عيسى",
+     "qty": 0,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 8,
+     "price": 80000,
+     "total_override": null,
+     "paid": 2100000
+    },
+    {
+     "date": "2026-11-15",
+     "note": "",
+     "qty": 0,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 10,
+     "price": 80000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": "2026-11-18",
+     "note": "من عيسى",
+     "qty": 0,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 0,
+     "price": 0,
+     "total_override": null,
+     "paid": 1700000
+    },
+    {
+     "date": "2026-12-09",
+     "note": "",
+     "qty": 0,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 4,
+     "price": 78000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": "2026-12-11",
+     "note": "",
+     "qty": 0,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 10,
+     "price": 85000,
+     "total_override": null,
+     "paid": 0
+    }
+   ]
+  },
+  {
+   "id": "c4",
+   "name": "شعبان",
+   "in_summary": true,
+   "rows": [
+    {
+     "date": null,
+     "note": "",
+     "qty": 0,
+     "cows": 1,
+     "goats": 5,
+     "sheep": 98,
+     "price": 87000,
+     "total_override": 8809000,
+     "paid": 8810000
+    },
+    {
+     "date": "2026-08-04",
+     "note": "",
+     "qty": 0,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 2,
+     "price": 78000,
+     "total_override": null,
+     "paid": 155000
+    },
+    {
+     "date": "2026-08-24",
+     "note": "",
+     "qty": 0,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 4,
+     "price": 78000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": "2026-08-25",
+     "note": "",
+     "qty": 0,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 5,
+     "price": 75000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": "2026-08-26",
+     "note": "",
+     "qty": 0,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 0,
+     "price": 0,
+     "total_override": null,
+     "paid": 690000
+    },
+    {
+     "date": "2026-08-27",
+     "note": "",
+     "qty": 0,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 11,
+     "price": 75000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": "2026-08-28",
+     "note": "",
+     "qty": 0,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 2,
+     "price": 75000,
+     "total_override": null,
+     "paid": 970000
+    },
+    {
+     "date": "2026-09-05",
+     "note": "",
+     "qty": 0,
+     "cows": 0,
+     "goats": 2,
+     "sheep": 0,
+     "price": 70000,
+     "total_override": null,
+     "paid": 142000
+    },
+    {
+     "date": "2026-09-06",
+     "note": "",
+     "qty": 0,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 6,
+     "price": 75000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": null,
+     "note": "",
+     "qty": 0,
+     "cows": 0,
+     "goats": 5,
+     "sheep": 0,
+     "price": 70000,
+     "total_override": null,
+     "paid": 800000
+    },
+    {
+     "date": "2026-09-07",
+     "note": "",
+     "qty": 0,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 1,
+     "price": 75000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": null,
+     "note": "",
+     "qty": 0,
+     "cows": 0,
+     "goats": 3,
+     "sheep": 0,
+     "price": 70000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": "2026-09-09",
+     "note": "",
+     "qty": 0,
+     "cows": 0,
+     "goats": 1,
+     "sheep": 0,
+     "price": 70000,
+     "total_override": null,
+     "paid": 355000
+    },
+    {
+     "date": "2026-09-10",
+     "note": "باراكا",
+     "qty": 0,
+     "cows": 1,
+     "goats": 0,
+     "sheep": 0,
+     "price": 430000,
+     "total_override": null,
+     "paid": 420000
+    },
+    {
+     "date": "2026-09-10",
+     "note": "",
+     "qty": 0,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 2,
+     "price": 75000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": null,
+     "note": "",
+     "qty": 0,
+     "cows": 0,
+     "goats": 6,
+     "sheep": 0,
+     "price": 70000,
+     "total_override": null,
+     "paid": 580000
+    },
+    {
+     "date": "2026-09-12",
+     "note": "",
+     "qty": 0,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 1,
+     "price": 77000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": null,
+     "note": "",
+     "qty": 0,
+     "cows": 0,
+     "goats": 2,
+     "sheep": 0,
+     "price": 70000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": "2026-09-17",
+     "note": "",
+     "qty": 0,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 0,
+     "price": 0,
+     "total_override": null,
+     "paid": 217000
+    },
+    {
+     "date": "2026-09-23",
+     "note": "",
+     "qty": 0,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 2,
+     "price": 80000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": "2026-09-24",
+     "note": "",
+     "qty": 0,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 3,
+     "price": 80000,
+     "total_override": null,
+     "paid": 0
+    },
+    {
+     "date": "2026-09-25",
+     "note": "",
+     "qty": 0,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 0,
+     "price": 0,
+     "total_override": null,
+     "paid": 400000
+    },
+    {
+     "date": "2026-09-26",
+     "note": "باراكا",
+     "qty": 0,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 2,
+     "price": 80000,
+     "total_override": null,
+     "paid": 160000
+    },
+    {
+     "date": "2026-12-11",
+     "note": "",
+     "qty": 0,
+     "cows": 0,
+     "goats": 0,
+     "sheep": 6,
+     "price": 80000,
+     "total_override": null,
+     "paid": 480000
+    }
+   ]
+  }
+ ],
+ "extras": [
+  {
+   "name": "راتب إسلام (يوضع بالسالب)",
+   "amount": -300000
+  },
+  {
+   "name": "شحن كهرباء",
+   "amount": 0
+  },
+  {
+   "name": "مصاريف إسلام",
+   "amount": 246800
+  },
+  {
+   "name": "مصاريف سفر خاصة بإسلام",
+   "amount": 86500
+  },
+  {
+   "name": "بخاخة",
+   "amount": 20000
+  },
+  {
+   "name": "إسلام",
+   "amount": 18500
+  },
+  {
+   "name": "بند جديد",
+   "amount": 0
+  }
+ ],
+ "opening": {
+  "sheep": 3,
+  "goats": 1,
+  "cows": 1
+ },
+ "banks": [
+  {
+   "name": "بنك أكرم",
+   "amount": 473500
+  },
+  {
+   "name": "بنك عيسى",
+   "amount": 0
+  },
+  {
+   "name": "M-Pesa",
+   "amount": 11500
+  }
+ ],
+ "cash_in_hand": 8745000,
+ "program_bank": 0,
+ "program_cash": 9576000,
+ "daily": [
+  {
+   "date": "2026-11-01",
+   "sheep": 20,
+   "goats": 0,
+   "cows": 1
+  },
+  {
+   "date": "2026-11-02",
+   "sheep": 0,
+   "goats": 0,
+   "cows": 0
+  },
+  {
+   "date": "2026-11-03",
+   "sheep": 0,
+   "goats": 0,
+   "cows": 0
+  },
+  {
+   "date": "2026-11-04",
+   "sheep": 22,
+   "goats": 6,
+   "cows": 0
+  },
+  {
+   "date": "2026-11-05",
+   "sheep": 5,
+   "goats": 2,
+   "cows": 0
+  },
+  {
+   "date": "2026-11-06",
+   "sheep": 15,
+   "goats": 1,
+   "cows": 0
+  },
+  {
+   "date": "2026-11-07",
+   "sheep": 16,
+   "goats": 0,
+   "cows": 0
+  },
+  {
+   "date": "2026-11-08",
+   "sheep": 4,
+   "goats": 1,
+   "cows": 0
+  },
+  {
+   "date": "2026-11-09",
+   "sheep": 0,
+   "goats": 2,
+   "cows": 0
+  },
+  {
+   "date": "2026-11-10",
+   "sheep": 16,
+   "goats": 0,
+   "cows": 1
+  },
+  {
+   "date": "2026-11-11",
+   "sheep": 0,
+   "goats": 0,
+   "cows": 0
+  },
+  {
+   "date": "2026-11-12",
+   "sheep": 23,
+   "goats": 1,
+   "cows": 0
+  },
+  {
+   "date": "2026-11-13",
+   "sheep": 6,
+   "goats": 0,
+   "cows": 0
+  },
+  {
+   "date": "2026-11-14",
+   "sheep": 0,
+   "goats": 2,
+   "cows": 0
+  },
+  {
+   "date": "2026-11-15",
+   "sheep": 12,
+   "goats": 3,
+   "cows": 0
+  },
+  {
+   "date": "2026-11-16",
+   "sheep": 0,
+   "goats": 0,
+   "cows": 0
+  },
+  {
+   "date": "2026-11-17",
+   "sheep": 9,
+   "goats": 1,
+   "cows": 0
+  },
+  {
+   "date": "2026-11-18",
+   "sheep": 0,
+   "goats": 0,
+   "cows": 0
+  },
+  {
+   "date": "2026-11-19",
+   "sheep": 3,
+   "goats": 0,
+   "cows": 0
+  },
+  {
+   "date": "2026-11-20",
+   "sheep": 14,
+   "goats": 2,
+   "cows": 3
+  },
+  {
+   "date": "2026-11-21",
+   "sheep": 16,
+   "goats": 0,
+   "cows": 0
+  },
+  {
+   "date": "2026-11-22",
+   "sheep": 10,
+   "goats": 0,
+   "cows": 0
+  },
+  {
+   "date": "2026-11-23",
+   "sheep": 7,
+   "goats": 1,
+   "cows": 0
+  },
+  {
+   "date": "2026-11-24",
+   "sheep": 4,
+   "goats": 0,
+   "cows": 0
+  },
+  {
+   "date": "2026-11-25",
+   "sheep": 31,
+   "goats": 0,
+   "cows": 2
+  },
+  {
+   "date": "2026-11-26",
+   "sheep": 0,
+   "goats": 0,
+   "cows": 0
+  },
+  {
+   "date": "2026-11-27",
+   "sheep": 23,
+   "goats": 2,
+   "cows": 0
+  },
+  {
+   "date": "2026-11-28",
+   "sheep": 0,
+   "goats": 0,
+   "cows": 0
+  },
+  {
+   "date": "2026-11-29",
+   "sheep": 18,
+   "goats": 0,
+   "cows": 0
+  },
+  {
+   "date": "2026-11-30",
+   "sheep": 12,
+   "goats": 5,
+   "cows": 0
+  },
+  {
+   "date": "2026-12-01",
+   "sheep": 10,
+   "goats": 1,
+   "cows": 0
+  },
+  {
+   "date": "2026-12-03",
+   "sheep": 6,
+   "goats": 3,
+   "cows": 1
+  },
+  {
+   "date": "2026-12-04",
+   "sheep": 10,
+   "goats": 6,
+   "cows": 2
+  },
+  {
+   "date": "2026-12-05",
+   "sheep": 10,
+   "goats": 1,
+   "cows": 0
+  },
+  {
+   "date": "2026-12-06",
+   "sheep": 13,
+   "goats": 2,
+   "cows": 0
+  },
+  {
+   "date": "2026-12-07",
+   "sheep": 0,
+   "goats": 0,
+   "cows": 0
+  },
+  {
+   "date": "2026-12-08",
+   "sheep": 16,
+   "goats": 1,
+   "cows": 0
+  },
+  {
+   "date": "2026-12-09",
+   "sheep": 15,
+   "goats": 0,
+   "cows": 0
+  },
+  {
+   "date": "2026-12-10",
+   "sheep": 0,
+   "goats": 0,
+   "cows": 0
+  },
+  {
+   "date": "2026-12-11",
+   "sheep": 12,
+   "goats": 4,
+   "cows": 0
+  },
+  {
+   "date": "2026-12-12",
+   "sheep": 5,
+   "goats": 0,
+   "cows": 0
+  },
+  {
+   "date": "2026-12-13",
+   "sheep": 0,
+   "goats": 0,
+   "cows": 0
+  }
+ ],
+ "annual": [
+  {
+   "month": 6,
+   "sheep": 273,
+   "goats": 16,
+   "cows": 9
+  },
+  {
+   "month": 7,
+   "sheep": 284,
+   "goats": 22,
+   "cows": 15
+  },
+  {
+   "month": 8,
+   "sheep": 303,
+   "goats": 25,
+   "cows": 8
+  },
+  {
+   "month": 9,
+   "sheep": 286,
+   "goats": 27,
+   "cows": 10
+  },
+  {
+   "month": 10,
+   "sheep": 291,
+   "goats": 32,
+   "cows": 8
+  }
+ ]
+}
