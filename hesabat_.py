@@ -1184,13 +1184,13 @@ function viewCustomer(c){
     del.hidden=!(r4(P-T)===0&&r4(cn.cows)===0&&r4(cn.goats)===0&&r4(cn.sheep)===0);
   });
 
-  const nd=nextRowDate(mk,idx.map(i=>c.rows[i].date).filter(Boolean));
   return h('div',{},head,
     h('div',{class:'scroll'},h('table',{class:'ledger cust'},cg,h('thead',{},h('tr',{},heads.map(t=>h('th',{class:'n'},t)))),tb,tf)),
-    h('button',{class:'add',disabled:nd?null:true,title:nd?'':'وصلت لآخر يوم في الشهر',onclick:async()=>{
-      c.rows.push({date:nd,note:'',qty:0,cows:0,goats:0,sheep:0,price:0,total_override:null,paid:0});
-      pendingGlow=c.rows.length-1;await structural();}},'＋ سطر جديد'),
-    h('p',{class:'note'},`صفحة ${monthLabel(mk)}: السطر الجديد بياخد اليوم اللي بعد آخر سطر ولحد آخر يوم في الشهر (${fmtD(monthEnd(mk))}). `
+    h('button',{class:'add',onclick:async()=>{
+      const date=todayISO();
+      c.rows.push({date,note:'',qty:0,cows:0,goats:0,sheep:0,price:0,total_override:null,paid:0});
+      cmonth[id]=date.slice(0,7);pendingGlow=c.rows.length-1;await structural();}},'＋ سطر جديد'),
+    h('p',{class:'note'},`صفحة ${monthLabel(mk)}: السطر الجديد بياخد تاريخ النهارده، ولو فاتح شهر قديم هينقلك للشهر الحالي. `
       +'سطر "ترحيل" تاريخه آخر يوم في الشهر اللي قبله، وبيتحسب تلقائي من الشهور اللي قبله ومينفعش يتعدل. إجمالي السطر = (كمية + أبقار + ماعز + خراف) × السعر. المدفوع ممكن يكون بالسالب.'));
 }
 
