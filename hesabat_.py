@@ -827,6 +827,8 @@ table.ledger{table-layout:fixed;width:100%}
   .ledger.cust .c-pr{width:10%}.ledger.cust .c-tot{width:14%}.ledger.cust .c-paid{width:12%}
   .ledger.dly .c-date{width:40%}.ledger.dly .c-ty{width:20%}
   [data-sign]{padding:0 6px}
+  #body a.mlink{color:inherit;font-weight:inherit;text-decoration:none}   /* اسم الشهر في الطباعة يفضل نص عادي */
+  #body .noprint{display:none!important}                                     /* إرشادات الضغط ملهاش لازمة على الورق */
 }
 </style>
 </head>
@@ -1295,6 +1297,12 @@ function viewDaily(){
       TYPES.map(t=>h('td',{},num(r,t))),
       h('td',{class:'act'},xbtn(async()=>{d.daily.splice(i,1);await structural();}))));
   });
+  if(!idx.length){
+    const imp=d.annual.some(r=>r.year&&String(r.year)+'-'+String(r.month).padStart(2,'0')===mk);
+    tb.append(h('tr',{},h('td',{class:'note',colspan:String(TYPES.length+2)},
+      imp?'الشهر ده مسجّل في «الذبح السنوي» من استيراد Excel ومفيش له تفاصيل يومية. أي أيام تتضاف هنا هتتجمّع فوق الرقم المستورد.'
+         :'مفيش سطور في الشهر ده.')));
+  }
   const ft=TYPES.map(()=>h('td',{class:'n'}));
   const tf=h('tfoot',{},h('tr',{},h('td',{},'إجمالي الشهر'),ft,h('td',{})));
   hooks.push(()=>TYPES.forEach((t,j)=>{ft[j].textContent=fmt(r4(idx.reduce((s,i)=>s+(+d.daily[i][t]||0),0)));}));
@@ -1325,22 +1333,30 @@ function annualYears(){
   (S.data.annual||[]).forEach(r=>{if(r.year)ys.add(String(r.year));});
   return [...ys].sort().reverse();
 }
+/* فتح شهر معيّن في «الذبح اليومي» من تبويب «الذبح السنوي» - عرض بس، مش بيضيف ولا بيغيّر أي سطر */
+async function openMonth(mk){
+  await flush();
+  tab='daily';dmonth=mk;pendingGlow=null;pendingMsg=null;
+  render();
+}
+const mlink=(label,mk)=>h('a',{class:'mlink',href:'#',title:'افتح «الذبح اليومي» على '+monthLabel(mk),onclick:e=>{e.preventDefault();openMonth(mk);}},label);
 function viewAnnual(){
   const d=S.data,auto=S.computed.summary.annual_auto||[],years=annualYears(),curY=curMonth().slice(0,4);
   if(ayear!==ALL_YEARS&&years.indexOf(ayear)<0)ayear=years.indexOf(curY)>=0?curY:years[0];
   const all=ayear===ALL_YEARS,showCur=all||ayear===curY,keep=r=>all||yearOf(r)===ayear;
   const tb=h('tbody'),sum={};
   TYPES.forEach(t=>sum[t]=0);
-  const put=(label,r)=>{TYPES.forEach(t=>sum[t]+=(+r[t]||0));tb.append(h('tr',{class:'carry'},h('td',{},ro(label)),TYPES.map(t=>h('td',{},ro(fmt(r[t]))))));};
+  const put=(label,r,mk)=>{TYPES.forEach(t=>sum[t]+=(+r[t]||0));tb.append(h('tr',{class:'carry'},h('td',{},mk?mlink(label,mk):ro(label)),TYPES.map(t=>h('td',{},ro(fmt(r[t]))))));};
+  const mkOf=r=>r.year?String(r.year)+'-'+String(r.month).padStart(2,'0'):null;   // من غير سنة مفيش وجهة
   const items=[];
   d.annual.slice().sort((a,b)=>((a.year||0)-(b.year||0))||(a.month-b.month)).filter(keep)
-    .forEach(r=>items.push({m:r.month,label:'شهر '+r.month+(r.year?' — '+r.year:'')+' (مسجّل سابقًا)',r}));
-  auto.filter(keep).forEach(a=>items.push({m:+String(a.month).slice(5,7),label:monthLabel(a.month),r:a}));
+    .forEach(r=>items.push({m:r.month,label:'شهر '+r.month+(r.year?' — '+r.year:'')+' (مسجّل سابقًا)',r,mk:mkOf(r)}));
+  auto.filter(keep).forEach(a=>items.push({m:+String(a.month).slice(5,7),label:monthLabel(a.month),r:a,mk:a.month}));
   if(!all)items.sort((x,y)=>x.m-y.m);          // في سنة واحدة: الشهور بترتيبها، والمستورد قبل المرحّل في نفس الشهر
-  items.forEach(it=>put(it.label,it.r));
+  items.forEach(it=>put(it.label,it.r,it.mk));
   // سطر الشهر الحالي (من الذبح اليومي - بيتحدّث لوحده) - بيظهر في سنة الشهر الحالي بس
   const curIn={},curTd=TYPES.map(t=>{const i=ro('');curIn[t]=i;return h('td',{},i);});
-  if(showCur)tb.append(h('tr',{class:'carry'},h('td',{},ro(monthLabel(curMonth())+' (الشهر الحالي)')),curTd));
+  if(showCur)tb.append(h('tr',{class:'carry'},h('td',{},mlink(monthLabel(curMonth())+' (الشهر الحالي)',curMonth())),curTd));
   if(!tb.children.length)tb.append(h('tr',{},h('td',{class:'note',colspan:'4'},'مفيش بيانات للسنة دي')));
   const tot=TYPES.map(()=>h('td',{class:'n'}));
   const tf=h('tfoot',{},h('tr',{},h('td',{},all?'الإجمالي (كل السنوات)':'إجمالي '+ayear),tot));
@@ -1364,7 +1380,8 @@ function viewAnnual(){
   const card=h('div',{class:'card'},
     h('h2',{},'إجمالي الذبح على مدار العام',yrs),
     h('table',{},h('thead',{},h('tr',{},h('th',{},'الشهر'),TYPES.map(t=>h('th',{class:'n'},TL[t])))),tb,tf),
-    h('p',{class:'note'},'الأرقام هنا بتترحّل تلقائي من "الذبح اليومي" بعد نهاية كل شهر، ومش بتتعدل من هنا. آخر سطر هو الشهر الحالي (لسه شغال) وداخل في الإجمالي. لتصحيح شهر قديم عدّله في صفحة الذبح اليومي لنفس الشهر.'));
+    h('p',{class:'note'},'الأرقام هنا بتترحّل تلقائي من "الذبح اليومي" بعد نهاية كل شهر، ومش بتتعدل من هنا. آخر سطر هو الشهر الحالي (لسه شغال) وداخل في الإجمالي. ',
+      h('span',{class:'noprint'},'دوس على اسم أي شهر عشان تفتحه في «الذبح اليومي» بنفس الشهر والسنة وتعدّله من هناك.')));
   if(noYear.length)card.append(
     h('p',{class:'note'},'فيه '+noYear.length+' صفوف قديمة محفوظة من غير سنة، ظاهرة في «كل السنوات» بس.'),
     h('button',{class:'add',onclick:async()=>{
