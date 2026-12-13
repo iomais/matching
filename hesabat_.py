@@ -1392,7 +1392,9 @@ function viewDaily(){
          :'مفيش سطور في الشهر ده.')));
   }
   const ft=TYPES.map(()=>h('td',{class:'n'}));
-  const tf=h('tfoot',{},h('tr',{},h('td',{},'إجمالي الشهر'),ft,h('td',{})));
+  const tf=h('tfoot',{},
+    h('tr',{},h('td',{},'إجمالي الشهر'),ft,h('td',{})),
+    h('tr',{},h('td',{},'المتبقي'),TYPES.map(t=>h('td',{class:'n'},C(`summary.stock.${t}`))),h('td',{})));
   hooks.push(()=>TYPES.forEach((t,j)=>{ft[j].textContent=fmt(r4(idx.reduce((s,i)=>s+(+d.daily[i][t]||0),0)));}));
   const nd=nextRowDate(mk,idx.map(i=>d.daily[i].date).filter(Boolean),todayISO());
   return h('div',{},h('div',{class:'card'},h('h2',{},'الذبح اليومي — '+monthLabel(mk)),
