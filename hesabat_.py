@@ -915,14 +915,14 @@ function setStatus(m,err){const s=$('#status');s.textContent=m;s.className=err?'
 /* ── الحفظ والتراجع ── */
 let undoStack=[],lastSnap=null,hooks=[],pendingGlow=null,pendingMsg=null;
 let ayear=null;                                  // السنة المعروضة في تبويب الذبح السنوي
-function updUndo(){const b=$('#undo');if(b)b.disabled=!undoStack.length;}
-function commit(){
+function updUndo(){const b=$('#undo');if(b){b.disabled=!undoStack.length;b.title=undoHint();}}
+function pushUndo(why){if(lastSnap===null)return;undoStack.push({s:lastSnap,w:why||null});if(undoStack.length>100)undoStack.shift();}
+function commit(why){
   const cur=JSON.stringify(S.data);
-  if(cur!==lastSnap){undoStack.push(lastSnap);if(undoStack.length>100)undoStack.shift();lastSnap=cur;updUndo();}
+  if(cur!==lastSnap){pushUndo(why);lastSnap=cur;updUndo();}
 }
-function replaceAll(ns){                         // استيراد / استرجاع (ممكن التراجع عنهم)
-  if(lastSnap!==null){undoStack.push(lastSnap);if(undoStack.length>100)undoStack.shift();}
-  S=ns;lastSnap=JSON.stringify(S.data);updUndo();tab='summary';render();
+function replaceAll(ns,why){                     // استيراد / استرجاع (ممكن التراجع عنهم)
+  pushUndo(why);S=ns;lastSnap=JSON.stringify(S.data);updUndo();tab='summary';render();
 }
 function queueSave(){commit();setStatus('… جارٍ الحفظ');clearTimeout(saveTimer);saveTimer=setTimeout(doSave,300);}
 async function doSave(successMessage='✔ تم الحفظ'){
@@ -933,15 +933,103 @@ async function doSave(successMessage='✔ تم الحفظ'){
     if(my===seq){S.computed=r.computed;paintAll();setStatus(successMessage);}
   }catch(e){setStatus('⚠ فشل الحفظ: '+e.message,true);}
 }
-async function structural(successMessage){commit();clearTimeout(saveTimer);hooks=[];await doSave(successMessage);render();}   // hooks=[] : الهوكس القديمة بتشاور على أسطر اتمسحت
+async function structural(successMessage,why){commit(why);clearTimeout(saveTimer);hooks=[];await doSave(successMessage);render();}   // hooks=[] : الهوكس القديمة بتشاور على أسطر اتمسحت
 async function flush(){if(saveTimer){clearTimeout(saveTimer);await doSave();}}
 async function undo(){
   if(!undoStack.length)return;
   clearTimeout(saveTimer);
-  const snap=undoStack.pop();
-  S.data=JSON.parse(snap);lastSnap=snap;updUndo();
+  const it=undoStack.pop();
+  S.data=JSON.parse(it.s);lastSnap=it.s;updUndo();
   if(tab.startsWith('c:')&&!S.data.customers.some(x=>x.id===tab.slice(2)))tab='summary';
   await structural('↶ تم التراجع');
+}
+
+/* ── نص تلميح زر التراجع: بيقول الضغطة الجاية هترجّع إيه ── */
+const UMAX=3;                                    // أقصى عدد تغييرات تتوصف في التلميح
+const UTL={sheep:'خراف',goats:'ماعز',cows:'أبقار'};
+const UF={qty:'الكمية',cows:'الأبقار',goats:'الماعز',sheep:'الخراف',price:'السعر',paid:'المدفوع',
+          total_override:'الإجمالي اليدوي',year:'السنة',month:'الشهر',name:'الاسم'};
+const U_SET=[['cash_in_hand','النقدية في اليد'],['program_bank','بنك البرنامج'],['program_cash','نقدية البرنامج']];
+const uSame=(a,b)=>(a??null)===(b??null);
+const uNum=v=>(v==null)?'—':(fmt(r4(+v||0))||'0');
+const uCut=(t,n)=>{t=String(t??'').trim();return t.length>n?t.slice(0,n)+'…':t;};
+const uDay=iso=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(iso||'');return m?(+m[3])+' '+MONTHS_AR[+m[2]-1]+' '+m[1]:'';};
+function uFields(out,noun,P,C,fields,who){       // سطور: مقارنة سطر بسطر (نفس العدد) أو المحذوف/المضاف
+  P=P||[];C=C||[];
+  if(P.length===C.length){
+    P.forEach((r,i)=>{
+      const q=C[i]||{};
+      fields.forEach(f=>{
+        if(uSame(r[f],q[f]))return;
+        if(f==='date'){out.push('هيرجّع تاريخ '+noun+' '+uDay(r.date)+' بدل '+(uDay(q.date)||'من غير تاريخ'));return;}
+        if(f==='note'){out.push('هيرجّع الملاحظات في '+noun+' '+who(r)+' «'+uCut(r.note,20)+'»');return;}
+        out.push('هيرجّع '+(UF[f]||f)+' في '+noun+' '+who(r)+' من '+uNum(q[f])+' لـ '+uNum(r[f]));
+      });
+    });
+    return;
+  }
+  const cnt=A=>{const m=new Map();A.forEach(r=>{const k=(r&&r.date)||'';m.set(k,(m.get(k)||0)+1);});return m;};
+  const mp=cnt(P),mc=cnt(C);let n=0;
+  new Set([...mp.keys(),...mc.keys()]).forEach(k=>{
+    const d=(mp.get(k)||0)-(mc.get(k)||0);
+    if(d>0){out.push('هيرجّع '+noun+' '+(uDay(k)||'من غير تاريخ')+' اللي اتحذف');n++;}
+    else if(d<0){out.push('هيشيل '+noun+' '+(uDay(k)||'من غير تاريخ')+' اللي اتضاف');n++;}
+  });
+  if(!n)out.push('هيرجّع '+noun+' زي ما كان');
+}
+function undoDiff(p,c){                          // الفرق بين الحالة الحالية واللي هترجع
+  const out=[];
+  U_SET.forEach(([k,l])=>{if(!uSame(p[k],c[k]))out.push('هيرجّع '+l+' من '+uNum(c[k])+' لـ '+uNum(p[k]));});
+  const po=p.opening||{},co=c.opening||{};
+  TYPES.forEach(t=>{if(!uSame(po[t],co[t]))out.push('هيرجّع الرصيد الافتتاحي ('+UTL[t]+') من '+uNum(co[t])+' لـ '+uNum(po[t]));});
+  [['extras','بند إضافي'],['banks','بنك']].forEach(([k,l])=>{
+    const P=p[k]||[],C=c[k]||[];
+    if(P.length===C.length){
+      P.forEach((r,i)=>{const q=C[i]||{};
+        if(!uSame(r.name,q.name))out.push('هيرجّع اسم '+l+' «'+uCut(r.name,16)+'» بدل «'+uCut(q.name,16)+'»');
+        if(!uSame(r.amount,q.amount))out.push('هيرجّع '+l+' «'+uCut(r.name||q.name,16)+'» من '+uNum(q.amount)+' لـ '+uNum(r.amount));
+      });
+    }else{
+      const n=P.length-C.length;
+      out.push(n>0?'هيرجّع '+n+' '+l+' اتحذف':'هيشيل '+(-n)+' '+l+' اتضاف');
+    }
+  });
+  const P=p.customers||[],C=c.customers||[];
+  const pc=new Map(P.map(x=>[x.id,x])),cc=new Map(C.map(x=>[x.id,x]));
+  P.forEach(x=>{if(!cc.has(x.id))out.push('هيرجّع العميل «'+uCut(x.name,16)+'» وسطوره ('+(x.rows||[]).length+')');});
+  C.forEach(x=>{if(!pc.has(x.id))out.push('هيشيل العميل «'+uCut(x.name,16)+'» اللي اتضاف');});
+  P.forEach(x=>{
+    const y=cc.get(x.id);if(!y)return;
+    if(!uSame(x.name,y.name))out.push('هيرجّع اسم العميل «'+uCut(x.name,16)+'» بدل «'+uCut(y.name,16)+'»');
+    if(!!x.in_summary!==!!y.in_summary)out.push('«'+uCut(y.name,16)+'» '+(x.in_summary?'هيرجع':'هيخرج')+' من الملخص العام');
+    uFields(out,'سطر «'+uCut(y.name||x.name,14)+'»',x.rows,y.rows,
+            ['date','qty','cows','goats','sheep','price','paid','total_override','note'],r=>uDay(r&&r.date));
+  });
+  uFields(out,'يوم',p.daily,c.daily,['date',...TYPES],r=>uDay(r&&r.date));
+  const A=p.annual||[],B=c.annual||[];
+  if(A.length===B.length){
+    A.forEach((r,i)=>{const q=B[i]||{};
+      const who='شهر '+r.month+(r.year?' سنة '+r.year:' من غير سنة');
+      ['month','year',...TYPES].forEach(f=>{
+        if(uSame(r[f],q[f]))return;
+        out.push('هيرجّع '+(UF[f]||UTL[f])+' في سطر الذبح السنوي '+who+' من '+uNum(q[f])+' لـ '+uNum(r[f]));
+      });
+    });
+  }else if(A.length!==B.length)out.push('هيرجّع جدول الذبح السنوي زي ما كان');
+  return out;
+}
+function undoHint(){
+  const base='تراجع (Ctrl+Z)';
+  if(!undoStack.length)return base;
+  const it=undoStack[undoStack.length-1];
+  if(it.w)return base+' — '+it.w;
+  if(!S||!S.data||!it.s||it.s.length>2000000)return base;
+  let prev;try{prev=JSON.parse(it.s);}catch(e){return base;}
+  if(!prev||typeof prev!=='object')return base;
+  let parts=[];try{parts=undoDiff(prev,S.data);}catch(e){return base;}
+  if(!parts.length)return base;
+  const more=parts.length>UMAX?'، وكمان '+(parts.length-UMAX)+' تغيير':'';
+  return base+' — '+parts.slice(0,UMAX).join('، ')+more;
 }
 
 /* ── القيم المحسوبة ── */
@@ -1387,7 +1475,7 @@ function viewAnnual(){
     h('button',{class:'add',onclick:async()=>{
       if(!confirm('هيتم تثبيت سنة '+fixYear+' على '+noYear.length+' صفوف قديمة من غير سنة. الأرقام مش هتتغير، وممكن ترجع بزر التراجع. متأكد؟'))return;
       noYear.forEach(r=>{r.year=+fixYear;});
-      await structural('✔ اتثبتت سنة '+fixYear);
+      await structural('✔ اتثبتت سنة '+fixYear,'هيرجّع '+noYear.length+' صف ذبح سنوي من غير سنة (يلغي تثبيت '+fixYear+')');
     }},'ثبّتها سنة '+fixYear));
   return card;
 }
@@ -1402,13 +1490,13 @@ $('#bak').onclick=async()=>{try{const j=await api('/api/backup');download(new Bl
 $('#imp').onchange=async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
   if(!confirm('الاستيراد هيستبدل كل البيانات الحالية بمحتوى ملف Excel (وبيتعمل نسخة من الحالية الأول). متأكد؟'))return;
-  try{replaceAll(await api('/api/import',{method:'POST',body:await f.arrayBuffer(),headers:{'Content-Type':'application/octet-stream'}}));setStatus('✔ تم الاستيراد');}
+  try{replaceAll(await api('/api/import',{method:'POST',body:await f.arrayBuffer(),headers:{'Content-Type':'application/octet-stream'}}),'هيرجّع البيانات اللي قبل استيراد Excel');setStatus('✔ تم الاستيراد');}
   catch(err){alert('تعذّر الاستيراد: '+err.message);}
 };
 $('#rest').onchange=async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
   if(!confirm('الاسترجاع هيستبدل كل البيانات الحالية. متأكد؟'))return;
-  try{replaceAll(await api('/api/restore',{method:'POST',body:await f.text()}));setStatus('✔ تم الاسترجاع');}
+  try{replaceAll(await api('/api/restore',{method:'POST',body:await f.text()}),'هيرجّع البيانات اللي قبل استرجاع النسخة');setStatus('✔ تم الاسترجاع');}
   catch(err){alert('تعذّر الاسترجاع: '+err.message);}
 };
 
