@@ -820,7 +820,8 @@ table.ledger{table-layout:fixed;width:100%}
 </style>
 </head>
 <body>
-<header>
+<div id="tabNotice" role="status" hidden style="min-height:100vh;display:grid;place-items:center;text-align:center;font-size:1.25rem;padding:16px;box-sizing:border-box"></div>
+<header hidden>
   <h1>📒 برنامج الحسابات</h1>
   <span id="status"></span>
   <span class="sp"></span>
@@ -831,10 +832,27 @@ table.ledger{table-layout:fixed;width:100%}
   <label class="btn">♻ استرجاع نسخة<input id="rest" type="file" accept=".json" hidden></label>
   <button onclick="window.print()">🖨 طباعة</button>
 </header>
-<div id="tabs"></div>
-<main><div id="body"></div></main>
+<div id="tabs" hidden></div>
+<main hidden><div id="body"></div></main>
 
 <script>
+(async()=>{
+const notice=document.getElementById('tabNotice');
+function showTabNotice(message){
+  notice.textContent=message;notice.hidden=false;document.body.replaceChildren(notice);
+}
+if(!navigator.locks){showTabNotice('المتصفح لا يدعم تشغيل البرنامج بأمان في تبويب واحد');return;}
+try{
+  await navigator.locks.request('hesabat-active-tab',{ifAvailable:true},async lock=>{
+    if(!lock){showTabNotice('البرنامج مفتوح في تبويب تاني');return;}
+    document.querySelectorAll('body > header, #tabs, body > main').forEach(el=>{el.hidden=false;});
+    startApp();
+    // Keep the lock for this document's lifetime; the browser releases it on close/navigation.
+    await new Promise(()=>{});
+  });
+}catch(e){showTabNotice('تعذّر تشغيل البرنامج في تبويب واحد');}
+
+function startApp(){
 const TYPES=['sheep','goats','cows'];
 const TL={sheep:'خراف 🐑',goats:'ماعز 🐐',cows:'أبقار 🐄'};
 let S=null,tab='summary',seq=0,saveTimer=null;
@@ -893,15 +911,15 @@ function replaceAll(ns){                         // استيراد / استرج�
   S=ns;lastSnap=JSON.stringify(S.data);updUndo();tab='summary';render();
 }
 function queueSave(){commit();setStatus('… جارٍ الحفظ');clearTimeout(saveTimer);saveTimer=setTimeout(doSave,300);}
-async function doSave(){
+async function doSave(successMessage='✔ تم الحفظ'){
   saveTimer=null;
   const my=++seq;
   try{
     const r=await api('/api/save',{method:'POST',body:JSON.stringify(S.data)});
-    if(my===seq){S.computed=r.computed;paintAll();setStatus('✔ تم الحفظ');}
+    if(my===seq){S.computed=r.computed;paintAll();setStatus(successMessage);}
   }catch(e){setStatus('⚠ فشل الحفظ: '+e.message,true);}
 }
-async function structural(){commit();clearTimeout(saveTimer);hooks=[];await doSave();render();}   // hooks=[] : الهوكس القديمة بتشاور على أسطر اتمسحت
+async function structural(successMessage){commit();clearTimeout(saveTimer);hooks=[];await doSave(successMessage);render();}   // hooks=[] : الهوكس القديمة بتشاور على أسطر اتمسحت
 async function flush(){if(saveTimer){clearTimeout(saveTimer);await doSave();}}
 async function undo(){
   if(!undoStack.length)return;
@@ -909,7 +927,7 @@ async function undo(){
   const snap=undoStack.pop();
   S.data=JSON.parse(snap);lastSnap=snap;updUndo();
   if(tab.startsWith('c:')&&!S.data.customers.some(x=>x.id===tab.slice(2)))tab='summary';
-  await structural();setStatus('↶ تم التراجع');
+  await structural('↶ تم التراجع');
 }
 
 /* ── القيم المحسوبة ── */
@@ -1279,6 +1297,8 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('wheel',()=>{const a=document.activeElement;if(a&&a.type==='number')a.blur();},{passive:true});
 
 (async()=>{try{S=await api('/api/state');const added=ensureToday();lastSnap=JSON.stringify(S.data);if(added)await doSave();render();setStatus('جاهز');}catch(e){setStatus('⚠ '+e.message,true);}})();
+}
+})();
 </script>
 </body>
 </html>
