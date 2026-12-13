@@ -954,7 +954,21 @@ function txt(o,k,cb,type){
 function num(o,k,opt){
   opt=opt||{};
   const i=h('input',{type:'number',step:'any',class:'num',value:o[k]??'',placeholder:opt.ph||''});
-  i.addEventListener('change',()=>{const v=i.value;o[k]=v===''?(opt.nullable?null:0):parseFloat(v);queueSave();});
+  let editingZero=false;
+  i.addEventListener('click',e=>{
+    if(e.detail>0 && o[k]===0 && i.value==='0' && !editingZero){
+      editingZero=true;i.dataset.editingZero='1';i.value='';
+    }
+  });
+  i.addEventListener('change',()=>{
+    const v=i.value,n=v===''?(opt.nullable?null:0):parseFloat(v);
+    if(v==='' && n===0)i.value='0';
+    if(o[k]!==n){o[k]=n;queueSave();}
+  });
+  i.addEventListener('blur',()=>{
+    if(editingZero && i.value==='' && o[k]===0)i.value='0';
+    editingZero=false;delete i.dataset.editingZero;
+  });
   return i;
 }
 function chk(o,k){
@@ -1276,7 +1290,7 @@ function prePrint(){
   postPrint();
   document.querySelectorAll('#body input').forEach(i=>{
     if(i.type==='checkbox'||i.classList.contains('dt-p'))return;
-    let v=i.value;if(i.type==='number'&&v!=='')v=fmt(v);
+    let v=i.value;if(i.type==='number'){if(v===''&&i.dataset.editingZero)v='0';if(v!=='')v=fmt(v);}
     const s=h('span',{class:'pv'+(i.classList.contains('num')?' n':'')},v);
     i.after(s);
   });
