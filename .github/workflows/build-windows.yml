@@ -1,0 +1,48 @@
+name: build-windows
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'matching_launcher.py'
+      - '.github/workflows/build-windows.yml'
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: install
+        run: python -m pip install --upgrade pip pyinstaller openpyxl
+      - name: build exe
+        run: >
+          pyinstaller --onefile --noconsole --clean --name matching --paths .
+          --hidden-import openpyxl --hidden-import openpyxl.cell._writer
+          --hidden-import openpyxl.styles --hidden-import openpyxl.worksheet
+          matching_launcher.py
+      - name: self test
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath dist\matching.exe -ArgumentList '--selftest' -PassThru -Wait
+          if (Test-Path dist\selftest.log) { Get-Content dist\selftest.log } else { Write-Host 'no selftest.log' }
+          if ($p.ExitCode -ne 0) { Write-Host "selftest failed: $($p.ExitCode)"; exit 1 }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: matching-exe
+          path: dist/matching.exe
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: matching-v1.0.0
+          name: matching v1.0.0
+          body: |
+            برنامج الحسابات كملف exe واحد لويندوز.
+
+            - مفيش حاجة تتثبت: لا بايثون ولا مكتبات.
+            - البيانات (hesabat_data.json ومجلد backups) بتتحفظ جنب الـexe.
+            - التثبيت الجديد بيبدأ فاضي.
+            - دوسة تانية على الأيقونة بتفتح النسخة الشغالة، وتاب تاني بيترفض برسالة.
+          files: dist/matching.exe
