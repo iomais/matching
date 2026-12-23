@@ -5,7 +5,6 @@ on:
     branches: [main]
     paths:
       - 'matching_launcher.py'
-      - '.github/workflows/build-windows.yml'
 permissions:
   contents: write
 jobs:
@@ -21,6 +20,7 @@ jobs:
       - name: build exe
         run: >
           pyinstaller --onefile --noconsole --clean --name matching --paths .
+          --icon icon/matching.ico
           --hidden-import openpyxl --hidden-import openpyxl.cell._writer
           --hidden-import openpyxl.styles --hidden-import openpyxl.worksheet
           matching_launcher.py
@@ -30,19 +30,62 @@ jobs:
           $p = Start-Process -FilePath dist\matching.exe -ArgumentList '--selftest' -PassThru -Wait
           if (Test-Path dist\selftest.log) { Get-Content dist\selftest.log } else { Write-Host 'no selftest.log' }
           if ($p.ExitCode -ne 0) { Write-Host "selftest failed: $($p.ExitCode)"; exit 1 }
+      - name: ui shots
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Windows.Forms
+          Add-Type -AssemblyName System.Drawing
+          New-Item -ItemType Directory -Force -Path dist\shots | Out-Null
+          $exe = (Resolve-Path 'dist\matching.exe').Path
+          function Shot([string]$path) {
+            $vs = [System.Windows.Forms.SystemInformation]::VirtualScreen
+            $bmp = New-Object System.Drawing.Bitmap $vs.Width, $vs.Height
+            $g = [System.Drawing.Graphics]::FromImage($bmp)
+            try {
+              $g.CopyFromScreen($vs.Location, [System.Drawing.Point]::Empty, $vs.Size)
+              $bmp.Save($path, [System.Drawing.Imaging.ImageFormat]::Png)
+              Write-Host "saved $path ($($vs.Width)x$($vs.Height))"
+            } catch { Write-Host "shot failed: $_" }
+            $g.Dispose()
+            $bmp.Dispose()
+          }
+          Start-Process explorer.exe -ArgumentList "/select,`"$exe`""
+          Start-Sleep -Seconds 10
+          $ws = New-Object -ComObject WScript.Shell
+          $null = $ws.AppActivate('dist')
+          Start-Sleep -Seconds 2
+          [System.Windows.Forms.SendKeys]::SendWait('^+1')
+          Start-Sleep -Seconds 3
+          Shot "$PWD\dist\shots\1-folder.png"
+          $pinned = Join-Path $env:APPDATA 'Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar'
+          New-Item -ItemType Directory -Force -Path $pinned | Out-Null
+          $lnk = $ws.CreateShortcut((Join-Path $pinned 'matching.lnk'))
+          $lnk.TargetPath = $exe
+          $lnk.WorkingDirectory = (Split-Path $exe)
+          $lnk.IconLocation = "$exe,0"
+          $lnk.Save()
+          Stop-Process -Name explorer -Force -ErrorAction SilentlyContinue
+          Start-Sleep -Seconds 6
+          if (-not (Get-Process explorer -ErrorAction SilentlyContinue)) { Start-Process explorer.exe }
+          Start-Sleep -Seconds 12
+          Shot "$PWD\dist\shots\2-taskbar.png"
       - uses: actions/upload-artifact@v4
         with:
           name: matching-exe
-          path: dist/matching.exe
+          path: |
+            dist/matching.exe
+            dist/shots/*.png
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: matching-v1.0.0
-          name: matching v1.0.0
+          tag_name: matching-v1.0.1
+          name: matching v1.0.1
           body: |
-            برنامج الحسابات كملف exe واحد لويندوز.
+            برنامج الحسابات كملف exe واحد لويندوز — النسخة دي بأيقونة دفتر الحسابات الجديدة.
 
             - مفيش حاجة تتثبت: لا بايثون ولا مكتبات.
             - البيانات (hesabat_data.json ومجلد backups) بتتحفظ جنب الـexe.
             - التثبيت الجديد بيبدأ فاضي.
             - دوسة تانية على الأيقونة بتفتح النسخة الشغالة، وتاب تاني بيترفض برسالة.
+            - الأيقونة جوه الملف بكل المقاسات: 16 و24 و32 و48 و64 و128 و256.
           files: dist/matching.exe
