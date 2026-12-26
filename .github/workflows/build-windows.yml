@@ -25,19 +25,49 @@ jobs:
         run: python -m pip install --upgrade pip pyinstaller openpyxl
       - name: number tests
         run: python -m unittest discover -s tests -v
-      - name: build exe
+      # نسختين من نفس الكود: ملف واحد (زي الأول) ومجلد.
+      # المجلد بيتقرا أخف عند مضادات الفيروسات لأن الملف الواحد بيفك نفسه في %TEMP%
+      # كل مرة يتشغّل، وده اللي بيعلّم عليه Defender.
+      - name: build exe (single file)
         run: >
-          pyinstaller --onefile --noconsole --clean --name matching --paths .
-          --icon icon/matching.ico
+          pyinstaller --onefile --noupx --noconsole --clean --name matching --paths .
+          --icon icon/matching.ico --version-file version_info.txt
           --hidden-import openpyxl --hidden-import openpyxl.cell._writer
           --hidden-import openpyxl.styles --hidden-import openpyxl.worksheet
           matching_launcher.py
-      - name: self test
+      - name: build folder (onedir)
+        run: >
+          pyinstaller --onedir --noupx --noconsole --clean --name matching --paths .
+          --icon icon/matching.ico --version-file version_info.txt
+          --distpath dist_folder --workpath build_folder
+          --hidden-import openpyxl --hidden-import openpyxl.cell._writer
+          --hidden-import openpyxl.styles --hidden-import openpyxl.worksheet
+          matching_launcher.py
+      - name: self test (both)
         shell: pwsh
         run: |
-          $p = Start-Process -FilePath dist\matching.exe -ArgumentList '--selftest' -PassThru -Wait
-          if (Test-Path dist\selftest.log) { Get-Content dist\selftest.log } else { Write-Host 'no selftest.log' }
-          if ($p.ExitCode -ne 0) { Write-Host "selftest failed: $($p.ExitCode)"; exit 1 }
+          foreach ($exe in @('dist\matching.exe', 'dist_folder\matching\matching.exe')) {
+            Write-Host "== $exe"
+            $p = Start-Process -FilePath $exe -ArgumentList '--selftest' -PassThru -Wait
+            $log = Join-Path (Split-Path $exe) 'selftest.log'
+            if (Test-Path $log) { Get-Content $log } else { Write-Host 'no selftest.log' }
+            if ($p.ExitCode -ne 0) { Write-Host "selftest failed: $($p.ExitCode)"; exit 1 }
+          }
+      - name: clean the folder before zipping
+        shell: pwsh
+        run: |
+          # الاختبار الذاتي بيسيب بيانات وراه: لازم تتشال قبل الزيب
+          # عشان التثبيت الجديد عند المستخدم يبدأ فاضي
+          foreach ($f in @('hesabat_data.json','hesabat_data.json.bak','selftest.log','.matching_state.json')) {
+            Remove-Item -Path (Join-Path 'dist_folder\matching' $f) -Force -ErrorAction SilentlyContinue
+          }
+          Remove-Item -Path 'dist_folder\matching\backups' -Recurse -Force -ErrorAction SilentlyContinue
+          Get-ChildItem dist_folder\matching | Select-Object Name,Length
+      - name: zip the folder
+        shell: pwsh
+        run: |
+          Compress-Archive -Path dist_folder\matching -DestinationPath matching-folder.zip -Force
+          Get-Item matching-folder.zip | Select-Object Name,Length
       - name: ui shots
         continue-on-error: true
         shell: pwsh
@@ -83,23 +113,31 @@ jobs:
           name: matching-exe
           path: |
             dist/matching.exe
+            matching-folder.zip
             dist/shots/*.png
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: matching-v1.0.1
-          name: matching v1.0.1
+          tag_name: matching-v1.0.2
+          name: matching v1.0.2
           body: |
-            برنامج الحسابات كملف exe واحد لويندوز.
+            برنامج الحسابات لويندوز — نزلته في شكلين، اختار اللي يريحك، والاتنين نفس البرنامج ونفس البيانات:
 
-            - الأرقام: الفاصلة فاصل آلاف بس (1,000 مقبولة، 12,5 مرفوضة). أي قيمة غلط
-              بتطلع رسالة واضحة باسم العميل والسطر والخانة بدل ما تتسجل صفر من غير ما حد ياخد باله.
-            - البرنامج بيقفل نفسه بعد ٥ دقايق من غير تاب مفتوح، فمايفضلش شغال في الخلفية
-              وماسك الملف: تقدر تستبدل matching.exe بنسخة جديدة على طول.
+            **١) matching.exe — ملف واحد**
+            تنزّله في أي مكان وتدوس عليه. أسهل في النقل، بس بعض برامج الحماية بتعلّم عليه
+            غلط (لأنه بيفك نفسه في مجلد مؤقت كل مرة). لو حصل، اسمح له من سجل الحماية.
+
+            **٢) matching-folder.zip — مجلد**
+            تفك الضغط، وتلاقي جوه فولدر `matching` فيه `matching.exe` وجنبه فولدر `_internal`
+            فيه بايثون والمكتبات اللي البرنامج محتاجها. شغّل `matching.exe` من جواه.
+            الحماية بتقراه أخف بكتير لأنه مش بيفك نفسه في كل تشغيل. لو هتنقله، انقل الفولدر كله.
+
+            في الحالتين:
+            - مفيش حاجة تتثبت: لا بايثون ولا مكتبات، ومش محتاج نت.
+            - البيانات (hesabat_data.json ومجلد backups) بتتحفظ جنب `matching.exe`.
+            - البرنامج بيقفل نفسه بعد ٥ دقايق من غير تاب مفتوح، فمايفضلش ماسك الملف.
             - آخر تعديل بيتحفظ قبل ما التاب يتقفل (حتى لو قفلته في نفس اللحظة).
-
-            - مفيش حاجة تتثبت: لا بايثون ولا مكتبات.
-            - البيانات (hesabat_data.json ومجلد backups) بتتحفظ جنب الـexe.
-            - التثبيت الجديد بيبدأ فاضي.
+            - الأرقام: الفاصلة فاصل آلاف بس (1,000 مقبولة، 12,5 مرفوضة) ورسالة واضحة بدل صفر.
             - دوسة تانية على الأيقونة بتفتح النسخة الشغالة، وتاب تاني بيترفض برسالة.
-            - الأيقونة جوه الملف بكل المقاسات: 16 و24 و32 و48 و64 و128 و256.
-          files: dist/matching.exe
+          files: |
+            dist/matching.exe
+            matching-folder.zip
