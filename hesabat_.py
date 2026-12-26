@@ -67,16 +67,64 @@ def empty_data():
     }
 
 
-def to_num(v, nullable=False):
-    if v is None or (isinstance(v, str) and v.strip() == ""):
-        return None if nullable else 0
-    try:
+NUM_HINT = ("اكتب الرقم عادي (1000 أو 12.5)، والفاصلة مسموحة كفاصل آلاف بس (1,000). "
+            "أي فاصلة تانية بتترفض.")
+_AR_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "01234567890123456789")
+
+
+def _bad_num(v, where):
+    label = f" في {where}" if where else ""
+    return f"قيمة غير صالحة{label}: «{str(v).strip()}». {NUM_HINT}"
+
+
+def parse_amount(v, where=""):
+    """رقم من إدخال أو من ملف. الفاصلة فاصل آلاف بس، وأي قيمة مش رقم -> رسالة واضحة.
+
+    مقبولة: 1000 / 1,000 / 12.5 / ١٢٥ / «1,000.50» / None / "" (فاضي).
+    مرفوضة: «12,5» / «1,00» / «،» / أي نص.
+    """
+    if v is None:
+        return None
+    if isinstance(v, bool):
+        return 1 if v else 0
+    if isinstance(v, (int, float)):
         f = float(v)
-    except (TypeError, ValueError):
-        return None if nullable else 0
-    if f != f or f in (float("inf"), float("-inf")):
-        return None if nullable else 0
+        if f != f or f in (float("inf"), float("-inf")):
+            raise ValueError(_bad_num(v, where))
+        return int(f) if f == int(f) else round(f, 4)
+    s = str(v).strip()
+    if s == "":
+        return None
+    if "،" in s:                                   # الفاصلة العربية «،» مش رقم
+        raise ValueError(_bad_num(v, where))
+    t = s.translate(_AR_DIGITS).replace("٬", ",").replace("٫", ".")
+    t = t.replace(" ", "").replace("\u00a0", "")
+    sign = ""
+    if t[:1] in "+-":
+        sign, t = t[0], t[1:]
+    if not t:
+        raise ValueError(_bad_num(v, where))
+    int_part, dot, frac = t.partition(".")
+    if dot and (not frac or not frac.isdigit()):
+        raise ValueError(_bad_num(v, where))
+    if "," in int_part:
+        groups = int_part.split(",")
+        if not (1 <= len(groups[0]) <= 3 and groups[0].isdigit()
+                and all(len(g) == 3 and g.isdigit() for g in groups[1:])):
+            raise ValueError(_bad_num(v, where))
+        int_part = "".join(groups)
+    if not int_part.isdigit():
+        raise ValueError(_bad_num(v, where))
+    f = float(sign + int_part + ("." + frac if dot else ""))
     return int(f) if f == int(f) else round(f, 4)
+
+
+def to_num(v, nullable=False, where=""):
+    """زي parse_amount بس الفاضي = صفر (أو None لو nullable). القيمة الغلط بترمي رسالة."""
+    out = parse_amount(v, where)
+    if out is None:
+        return None if nullable else 0
+    return out
 
 
 def to_date(v):
@@ -102,17 +150,27 @@ def _uid(used, want=None):
     return cid
 
 
-def clean_row(r):
+ROW_LABELS = {"qty": "الكمية", "cows": "أبقار", "goats": "ماعز", "sheep": "خراف",
+              "price": "السعر", "total_override": "الإجمالي اليدوي", "paid": "المدفوع"}
+
+
+def _row_num(r, key, where="", nullable=False):
+    label = ROW_LABELS.get(key, key)
+    return to_num(r.get(key), nullable=nullable,
+                  where=f"{where} — {label}" if where else label)
+
+
+def clean_row(r, where=""):
     return {
         "date": to_date(r.get("date")),
         "note": str(r.get("note") or "").strip(),
-        "qty": to_num(r.get("qty")),
-        "cows": to_num(r.get("cows")),
-        "goats": to_num(r.get("goats")),
-        "sheep": to_num(r.get("sheep")),
-        "price": to_num(r.get("price")),
-        "total_override": to_num(r.get("total_override"), nullable=True),
-        "paid": to_num(r.get("paid")),
+        "qty": _row_num(r, "qty", where),
+        "cows": _row_num(r, "cows", where),
+        "goats": _row_num(r, "goats", where),
+        "sheep": _row_num(r, "sheep", where),
+        "price": _row_num(r, "price", where),
+        "total_override": _row_num(r, "total_override", where, nullable=True),
+        "paid": _row_num(r, "paid", where),
     }
 
 
@@ -123,32 +181,40 @@ def clean(d):
     out = empty_data()
     used = set()
     for c in d.get("customers") or []:
+        cname = str(c.get("name") or "عميل").strip() or "عميل"
         out["customers"].append({
             "id": _uid(used, c.get("id")),
-            "name": str(c.get("name") or "عميل").strip() or "عميل",
+            "name": cname,
             "in_summary": bool(c.get("in_summary", True)),
-            "rows": [clean_row(r) for r in (c.get("rows") or []) if isinstance(r, dict)],
+            "rows": [clean_row(r, f"العميل «{cname}» — سطر {ri + 1}")
+                     for ri, r in enumerate(c.get("rows") or []) if isinstance(r, dict)],
         })
     for e in d.get("extras") or []:
         out["extras"].append({"name": str(e.get("name") or "").strip(),
-                              "amount": to_num(e.get("amount"))})
+                              "amount": to_num(e.get("amount"),
+                                               where=f"بنود أخرى «{str(e.get('name') or '').strip()}»")})
     op = d.get("opening") or {}
-    out["opening"] = {t: to_num(op.get(t)) for t in TYPES}
+    out["opening"] = {t: to_num(op.get(t), where="الرصيد الافتتاحي") for t in TYPES}
     for b in d.get("banks") or []:
         out["banks"].append({"name": str(b.get("name") or "").strip(),
-                             "amount": to_num(b.get("amount"))})
-    for k in ("cash_in_hand", "program_bank", "program_cash"):
-        out[k] = to_num(d.get(k))
-    for r in d.get("daily") or []:
+                             "amount": to_num(b.get("amount"),
+                                              where=f"البنك «{str(b.get('name') or '').strip()}»")})
+    for k, label in (("cash_in_hand", "النقدية في اليد"),
+                     ("program_bank", "بنك البرنامج"),
+                     ("program_cash", "نقدية البرنامج")):
+        out[k] = to_num(d.get(k), where=label)
+    for di, r in enumerate(d.get("daily") or []):
+        dw = f"الذبح اليومي — سطر {di + 1}"
         out["daily"].append({"date": to_date(r.get("date")),
-                             **{t: to_num(r.get(t)) for t in TYPES}})
-    for r in d.get("annual") or []:
-        m = int(to_num(r.get("month")) or 1)
+                             **{t: to_num(r.get(t), where=dw) for t in TYPES}})
+    for ai, r in enumerate(d.get("annual") or []):
+        aw = f"الذبح السنوي — سطر {ai + 1}"
+        m = int(to_num(r.get("month"), where=f"{aw} — الشهر") or 1)
         row = {"month": min(max(m, 1), 12)}
         y = to_num(r.get("year"), nullable=True)      # سنة الصف (اختياري) - الصفوف القديمة بتفضل من غيرها
         if y is not None and float(y).is_integer() and 1990 <= int(y) <= 2200:
             row["year"] = int(y)
-        row.update({t: to_num(r.get(t)) for t in TYPES})
+        row.update({t: to_num(r.get(t), where=aw) for t in TYPES})
         out["annual"].append(row)
     return out
 
@@ -517,9 +583,19 @@ def save_data(d):
         os.replace(tmp, DATA_FILE)
 
 
+class DataFileError(Exception):
+    """ملف البيانات فيه قيمة غير صالحة — بنقول مكانها بدل ما نصفّرها."""
+
+
 def load_data():
     if DATA_FILE.exists():
-        return clean(json.loads(DATA_FILE.read_text(encoding="utf-8")))
+        try:
+            return clean(json.loads(DATA_FILE.read_text(encoding="utf-8")))
+        except ValueError as e:
+            raise DataFileError(
+                f"ملف البيانات «{DATA_FILE.name}» فيه قيمة غير صالحة — {e}\n"
+                f"الملف ما اتغيرش. صحّح القيمة دي في الملف، أو ارجع لنسخة من فولدر backups."
+            ) from e
     seed = APP_DIR / "حسابات.xlsx"
     if seed.exists():
         try:
@@ -652,12 +728,15 @@ def main():
     a = ap.parse_args()
     if a.data:
         DATA_FILE = Path(a.data).resolve()
-    if a.import_xlsx:
-        DATA = import_xlsx(a.import_xlsx)
-        save_data(DATA)
-        print("imported ->", DATA_FILE)
-    else:
-        DATA = load_data()
+    try:
+        if a.import_xlsx:
+            DATA = import_xlsx(a.import_xlsx)
+            save_data(DATA)
+            print("imported ->", DATA_FILE)
+        else:
+            DATA = load_data()
+    except (DataFileError, ValueError) as e:
+        sys.exit(f"\n{e}\n")
     if a.export_xlsx:
         Path(a.export_xlsx).write_bytes(export_xlsx(DATA))
         print("exported ->", a.export_xlsx)
