@@ -4,7 +4,13 @@ on:
   push:
     branches: [main]
     paths:
+      # أي حاجة بتدخل جوه الملف النهائي: الكود، الأيقونة، الاختبارات، أو الوركفلو نفسه.
+      # قبل كده كان matching_launcher.py بس، فأي إصلاح في hesabat_.py ماكانش بيطلع في exe.
       - 'matching_launcher.py'
+      - 'hesabat_.py'
+      - 'icon/**'
+      - 'tests/**'
+      - '.github/workflows/build-windows.yml'
 permissions:
   contents: write
 jobs:
@@ -17,6 +23,8 @@ jobs:
           python-version: '3.12'
       - name: install
         run: python -m pip install --upgrade pip pyinstaller openpyxl
+      - name: number tests
+        run: python -m unittest discover -s tests -v
       - name: build exe
         run: >
           pyinstaller --onefile --noconsole --clean --name matching --paths .
@@ -81,7 +89,10 @@ jobs:
           tag_name: matching-v1.0.1
           name: matching v1.0.1
           body: |
-            برنامج الحسابات كملف exe واحد لويندوز — النسخة دي بأيقونة دفتر الحسابات الجديدة.
+            برنامج الحسابات كملف exe واحد لويندوز.
+
+            - الأرقام: الفاصلة فاصل آلاف بس (1,000 مقبولة، 12,5 مرفوضة). أي قيمة غلط
+              بتطلع رسالة واضحة باسم العميل والسطر والخانة بدل ما تتسجل صفر من غير ما حد ياخد باله.
 
             - مفيش حاجة تتثبت: لا بايثون ولا مكتبات.
             - البيانات (hesabat_data.json ومجلد backups) بتتحفظ جنب الـexe.
