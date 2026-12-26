@@ -1014,6 +1014,14 @@ async function doSave(successMessage='✔ تم الحفظ'){
 }
 async function structural(successMessage,why){commit(why);clearTimeout(saveTimer);hooks=[];await doSave(successMessage);render();}   // hooks=[] : الهوكس القديمة بتشاور على أسطر اتمسحت
 async function flush(){if(saveTimer){clearTimeout(saveTimer);await doSave();}}
+// الحفظ المؤجل (٣٠٠ ملّي) بيتفلش قبل ما التاب يتقفل أو يتخفي، عشان آخر تعديل مايضيعش
+function flushBeacon(){
+  if(!saveTimer)return;
+  clearTimeout(saveTimer);saveTimer=null;
+  try{fetch('/api/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(S.data),keepalive:true});}catch(e){}
+}
+addEventListener('pagehide',flushBeacon);
+document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')flushBeacon();});
 async function undo(){
   if(!undoStack.length)return;
   clearTimeout(saveTimer);

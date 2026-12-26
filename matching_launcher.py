@@ -34,8 +34,17 @@ PUBLIC_PORT = 8765          # العنوان اللي المستخدم بيفت�
 INNER_BASE = 18765          # بورت البرنامج الداخلي (مش بيبان)
 TAB_TTL = 8.0               # التاب بيتقفل لو مفيش نبض بالمدة دي
 
+# البرنامج بيقفل نفسه لو مفيش أي تاب بيفتحه. من غير كده العملية بتفضل شغالة
+# للأبد وماسكة ملف matching.exe، فماينفعش يتستبدل بنسخة جديدة.
+IDLE_EXIT = 300.0           # ٥ دقايق من غير نبض ولا طلب = البرنامج يقفل
+WATCH_INTERVAL = 15.0       # كل قد إيه يبص على آخر نشاط
+
 TAB = {"token": "", "beat": 0.0}
 LOG = []
+
+SERVERS = []                # السيرفرات اللي اتفتحت (عشان تتقفل عند الخروج)
+LAST_SEEN = 0.0             # آخر طلب وصل من أي تاب (نبض أو غيره)
+BUSY = 0                    # عدد الطلبات اللي بتتنفذ دلوقتي
 
 
 def log(msg):
@@ -126,6 +135,24 @@ class Proxy(BaseHTTPRequestHandler):
 
     # ---------- الطلبات ----------
     def do_GET(self):
+        global BUSY, LAST_SEEN
+        LAST_SEEN = time.time()
+        BUSY += 1
+        try:
+            self._get()
+        finally:
+            BUSY -= 1
+
+    def do_POST(self):
+        global BUSY, LAST_SEEN
+        LAST_SEEN = time.time()
+        BUSY += 1
+        try:
+            self._inner("POST")
+        finally:
+            BUSY -= 1
+
+    def _get(self):
         u = urlparse(self.path)
         if u.path == "/api/tab/beat":
             k = parse_qs(u.query).get("k", [""])[0]
@@ -142,9 +169,6 @@ class Proxy(BaseHTTPRequestHandler):
         if u.path == "/favicon.ico":
             return self._send(204, b"", "image/x-icon")
         return self._inner("GET")
-
-    def do_POST(self):
-        return self._inner("POST")
 
     def _page(self):
         conn = http.client.HTTPConnection("127.0.0.1", INNER_PORT, timeout=60)
@@ -208,7 +232,54 @@ def save_state(port, token):
 def serve(public_port):
     srv = ThreadingHTTPServer(("127.0.0.1", public_port), Proxy)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
+    SERVERS.append(srv)
     return srv
+
+
+# ---------- قفل البرنامج لما مفيش تاب ----------
+def should_exit(now, last_seen, idle_seconds=None, busy=0):
+    """هل نقفل؟ لأ لو فيه طلب بيتنفذ دلوقتي، وأيوه لو عدت المدة من غير أي نشاط."""
+    idle = IDLE_EXIT if idle_seconds is None else idle_seconds
+    return busy == 0 and (now - last_seen) >= idle
+
+
+def stop_servers(servers=None, state_file=None):
+    """يقفل السيرفرات ويمسح ملف الحالة. بيرجّع عدد السيرفرات اللي اتقفلت.
+
+    ملف الحالة بيتمسح عشان الدوسة الجاية تبدأ نسخة جديدة على طول، مش تدوّر على بورت ميت.
+    """
+    n = 0
+    for srv in list(SERVERS if servers is None else servers):
+        try:
+            srv.shutdown()
+            n += 1
+        except Exception:
+            pass
+    p = STATE_FILE if state_file is None else state_file
+    try:
+        p.unlink()
+    except Exception:
+        pass
+    return n
+
+
+def shutdown_and_exit():
+    stop_servers()
+    log("EXIT مفيش تاب مفتوح — البرنامج بيقفل")
+    try:
+        sys.stdout.flush()
+    except Exception:
+        pass
+    os._exit(0)
+
+
+def watchdog(idle_seconds=None, interval=None):
+    idle = IDLE_EXIT if idle_seconds is None else idle_seconds
+    every = WATCH_INTERVAL if interval is None else interval
+    while True:
+        time.sleep(every)
+        if should_exit(time.time(), LAST_SEEN, idle, BUSY):
+            shutdown_and_exit()
 
 
 # ---------- الاختبار الذاتي ----------
@@ -304,6 +375,9 @@ def main():
         raise SystemExit("مفيش بورت فاضي")
     serve(port)
     save_state(port, TAB["token"])
+    global LAST_SEEN
+    LAST_SEEN = time.time()
+    threading.Thread(target=watchdog, daemon=True).start()
     webbrowser.open("http://127.0.0.1:%d/?k=%s" % (port, TAB["token"]))
     while True:
         time.sleep(3600)
